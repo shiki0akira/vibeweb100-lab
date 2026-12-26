@@ -497,6 +497,14 @@
 (function (root) { const list = 'LcmvuRzo Ldcmhwpg Lhartlv LjvusoRt Llomucp Lpmwezc Lqghmz Lsweadqp Lwaczjg LwpRa Lzhrtu RLchavts RLvjrdtw Raeocfnr Raerpuz Rfloqhvz Rmnhwoz Rqptwvmg RsnLlwu Rvwrpae Rwofpg abhwge aboenhk agpencRz ahulRb aopte aszqujhg atLzRgk auLpR aufcmdqg bazhnkoe bcarno bcpstgrm boclez bodmLcna buoqzgwl bvoeutjn cRoLp cRwgan cahmwzgl cfuvwr cjuwrR cltomL cnLkepf cngbqzph coeLhg cpwrune crtvRng cvgkswLt cwoaqL cwsalpe cwseojRL dflLoup dvrkgwlh eapmu ehnvtw ejuwca enpwR eohwtgvc erfmpu etafp eudocr eujlroth evcup ezlajpg fRuwvg fcvotRa fmuLgaot ftRhow gamhluv gotcsrj govaclb hLocjwnl hRqpagsz hlvueos hpakmrjc hpgvfuqm htdqow hwofed jLaunge jRhmdo jgrsbmho jhspvegc jlpgcamh jmuzkrgd jovmrtdR jphrlnts juoRcptg jwzgtLor kRazspf katLo kbrafom klfnov kmzqesu kotmLRzg kurlofm lauwoc lftojwhu ljhmgo ljoubhc lnocfwt lodbtam lpwbtage ltenokRa ltqhoksd ltucjvfb luLknpe luageof lwazjrtg lzwcnobv matzfwoR mczotpdq meocdzwu mfLgpue mjlpwzk mqehnazg mqzRvwh mradzvob muvetang mvutoqj nLgvqfza nLhtpwf ncbqwove ndhoaRk nhosvltg njdoLvu nlqovjhR nortac noves npheosf nskpol ntemLsco nuocrew oRbetcrh oaful ocwztrf ogmetu ojgLkfzh okajcReu oljLwz omwzsev owjdnaem pazRv peguzsn pgnhkmcR phRwok pknugqR poljda porzqfu ptrgqswR puolmz pvcuztq pzhwLrtc qLpozu qhtzupa qjuvLhk qmtnLjzk qtcaghf qufgsma qzprlvg rcLwRagb rchvpbn rgmqzkns rhcjnow rhumvlg rmtwzck rpughn rqRmshga ruLvsa rvluod rvsukwR rzwmeoj scuwehot seLhumk sqwcupa srjozcd srvotda svhwqmeu tRmnoqdh tboswqf tdbcroq teolmkgw thjlLo tkvarmhn toblcps tomLra tqjLmfp tsLomb tvrdoek tvzjReo uLhfmep ualovrjz ubgkrztR uczkrpqw uelang ueqalm uevfRa ugpmarb uhrpnfkd ukLezavc ulrpqfsw uoblRv upvtRho upvtcldq utlzdgnc uveRthzg uvmpekc uwLhv waRupq wepujgz wfuLstgz wgchRe whnfkgl wrclgqtL wvpLhd wvpuqLt wzaRdnhu zLRvmtua zLhol zRumpw zaLepwsm zbdovqun zcLwob zcnhefaw zlfaok zoflnrhe ztnoLm ztvoRbwr zwmcLvf'.split(' '); if (typeof module !== 'undefined') module.exports = list; else root.TRACKS = list; })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+// odds.js
+// 每條賽道試跑 200 場，八個起跑位置各贏幾次。由 node studio/odds.js 產生，不要手改
+(function (root) { const table = {}; for (const x of ':22,28,35,27,11,25,25,27 LcmvuRzo:21,27,20,23,28,29,27,25 Ldcmhwpg:36,38,12,15,38,21,19,21 Lhartlv:49,50,11,5,36,30,14,5 LjvusoRt:28,32,11,6,47,28,33,15 Llomucp:14,19,35,30,14,30,20,38 Lpmwezc:48,35,17,11,39,29,15,6 Lqghmz:4,45,16,22,34,28,26,25 Lsweadqp:31,38,18,20,26,31,24,12 Lwaczjg:27,32,24,6,46,25,32,8 LwpRa:47,40,8,9,45,27,20,4 Lzhrtu:24,39,20,11,34,23,29,20 RLchavts:7,19,49,35,8,11,16,55 RLvjrdtw:14,24,42,20,14,25,28,33 Raeocfnr:23,19,33,46,11,27,24,17 Raerpuz:17,20,39,51,15,18,22,18 Rfloqhvz:40,39,10,8,39,27,18,19 Rmnhwoz:30,23,23,22,20,23,23,36 Rqptwvmg:17,23,33,30,16,23,25,33 RsnLlwu:9,17,37,31,15,19,23,49 Rvwrpae:14,23,27,24,17,37,28,30 Rwofpg:18,22,26,41,20,26,20,27 abhwge:22,25,34,38,11,25,25,20 aboenhk:16,18,34,56,9,21,26,20 agpencRz:26,25,29,38,1,19,33,29 ahulRb:11,7,68,68,2,3,13,28 aopte:20,16,32,45,6,23,22,36 aszqujhg:27,14,39,39,9,16,33,23 atLzRgk:33,29,30,28,4,20,35,21 auLpR:13,7,63,66,1,6,20,24 aufcmdqg:20,18,48,39,7,10,29,29 bazhnkoe:67,68,8,10,7,23,11,6 bcarno:50,39,16,18,19,18,20,20 bcpstgrm:27,37,29,25,21,17,23,21 boclez:45,25,14,20,18,25,25,28 bodmLcna:22,29,19,32,21,19,27,31 buoqzgwl:29,21,30,25,23,21,25,26 bvoeutjn:33,19,7,19,31,28,40,23 cRoLp:27,18,16,10,48,31,28,22 cRwgan:24,16,37,28,28,17,27,23 cahmwzgl:26,30,33,29,20,14,25,23 cfuvwr:32,50,28,29,23,8,15,15 cjuwrR:37,56,42,28,19,6,4,8 cltomL:4,18,24,30,27,34,26,37 cnLkepf:45,45,29,46,18,5,4,8 cngbqzph:27,22,24,35,30,19,16,27 coeLhg:22,18,27,20,25,29,26,33 cpwrune:30,43,37,36,11,19,17,7 crtvRng:37,30,33,27,17,20,18,18 cvgkswLt:30,33,34,24,27,16,16,20 cwoaqL:32,25,30,33,15,20,24,21 cwsalpe:20,24,30,59,19,10,14,24 cwseojRL:34,37,24,39,16,14,14,22 dflLoup:22,14,14,19,33,27,37,34 dvrkgwlh:24,29,28,37,23,20,19,20 eapmu:21,23,37,24,16,29,23,27 ehnvtw:17,14,26,42,11,19,30,41 ejuwca:5,27,36,52,9,18,14,39 enpwR:17,39,21,25,8,41,26,23 eohwtgvc:30,28,21,20,32,27,21,21 erfmpu:18,22,28,24,34,29,30,15 etafp:28,23,21,17,36,32,21,22 eudocr:11,21,31,31,15,21,31,39 eujlroth:20,21,39,32,9,20,21,38 evcup:11,25,23,31,13,39,18,40 ezlajpg:25,28,17,19,27,20,38,26 fRuwvg:27,34,37,24,16,21,27,14 fcvotRa:24,9,21,22,25,39,25,35 fmuLgaot:28,36,22,20,25,23,27,19 ftRhow:21,23,21,21,35,32,23,24 gamhluv:3,20,59,63,3,12,18,22 gotcsrj:30,20,17,20,23,28,29,33 govaclb:22,23,19,29,29,20,34,24 hLocjwnl:18,7,53,86,6,0,0,30 hRqpagsz:27,28,47,44,8,14,2,30 hlvueos:20,6,82,42,6,4,4,36 hpakmrjc:25,8,78,46,12,5,1,25 hpgvfuqm:33,15,39,35,15,16,9,38 htdqow:23,11,48,64,5,5,5,39 hwofed:33,9,49,58,15,5,1,30 jLaunge:36,40,33,21,15,22,12,21 jRhmdo:29,31,32,20,16,30,20,22 jgrsbmho:20,19,22,21,27,27,40,24 jhspvegc:29,37,36,27,15,22,19,15 jlpgcamh:34,34,23,30,23,19,16,21 jmuzkrgd:34,26,21,26,21,30,24,18 jovmrtdR:26,30,25,23,25,25,18,28 jphrlnts:31,35,46,33,15,8,18,14 juoRcptg:33,28,25,29,17,18,22,28 jwzgtLor:24,18,20,33,31,25,28,21 kRazspf:11,36,54,23,25,6,22,23 katLo:8,25,70,48,8,3,20,18 kbrafom:4,7,84,72,1,4,3,25 klfnov:8,35,10,34,27,2,28,56 kmzqesu:0,21,101,23,8,0,6,41 kotmLRzg:27,17,22,26,25,24,34,25 kurlofm:6,32,49,17,18,3,28,47 lauwoc:36,41,10,18,25,24,24,22 lftojwhu:10,22,25,40,12,15,30,46 ljhmgo:26,19,33,32,23,30,21,16 ljoubhc:19,31,35,20,15,21,27,32 lnocfwt:7,20,25,32,24,26,20,46 lodbtam:11,30,27,35,26,18,24,29 lpwbtage:33,31,34,19,37,18,18,10 ltenokRa:15,14,36,27,24,37,26,21 ltqhoksd:26,23,28,29,15,32,26,21 ltucjvfb:32,35,19,17,23,12,21,41 luLknpe:34,29,16,10,43,23,28,17 luageof:14,30,26,19,23,29,31,28 lwazjrtg:32,43,30,15,32,19,19,10 lzwcnobv:34,36,22,13,32,30,28,5 matzfwoR:28,49,39,17,38,10,12,7 mczotpdq:33,13,12,25,51,22,23,21 meocdzwu:22,9,26,26,41,25,11,40 mfLgpue:9,35,33,21,35,28,27,12 mjlpwzk:42,28,37,13,28,13,25,14 mqehnazg:17,22,31,32,24,26,30,18 mqzRvwh:51,38,31,9,41,14,15,1 mradzvob:17,20,27,29,9,28,40,30 muvetang:25,31,30,26,18,24,22,24 mvutoqj:25,21,17,29,23,32,29,24 nLgvqfza:33,20,22,29,21,29,26,20 nLhtpwf:36,24,22,36,16,30,23,13 ncbqwove:19,34,35,35,18,15,23,21 ndhoaRk:24,26,36,27,22,22,18,25 nhosvltg:31,21,19,28,25,23,28,25 njdoLvu:16,7,8,15,51,30,32,41 nlqovjhR:29,24,20,32,23,21,26,25 nortac:28,11,15,30,37,23,23,33 noves:31,8,11,20,35,35,29,31 npheosf:32,50,42,22,11,21,11,11 nskpol:32,25,27,20,11,30,35,20 ntemLsco:30,22,33,22,20,17,27,29 nuocrew:21,35,30,22,22,25,22,23 oRbetcrh:20,16,14,14,34,12,62,28 oaful:24,22,18,10,41,12,46,27 ocwztrf:21,20,10,9,35,21,54,30 ogmetu:25,23,22,23,28,21,30,28 ojgLkfzh:22,24,19,17,33,15,33,37 okajcReu:23,19,15,18,36,20,42,27 oljLwz:12,20,10,11,34,13,62,38 omwzsev:18,11,17,11,50,22,44,27 owjdnaem:21,20,13,12,32,15,62,25 pazRv:42,36,35,36,3,18,23,7 peguzsn:27,31,25,32,17,18,25,25 pgnhkmcR:26,27,36,29,17,28,19,18 phRwok:24,38,35,31,15,26,19,12 pknugqR:30,30,42,25,13,23,24,13 poljda:30,28,33,25,12,32,27,13 porzqfu:37,45,27,24,15,26,19,7 ptrgqswR:28,35,20,29,14,34,21,19 puolmz:29,41,29,36,16,14,17,18 pvcuztq:34,36,26,44,14,18,18,10 pzhwLrtc:34,39,38,31,11,25,15,7 qLpozu:25,37,15,15,39,26,24,19 qhtzupa:30,36,16,16,37,34,22,9 qjuvLhk:36,27,21,9,44,25,21,17 qmtnLjzk:107,1,4,6,74,0,5,3 qtcaghf:49,28,20,9,40,22,22,10 qufgsma:24,32,29,17,23,23,27,25 qzprlvg:31,25,23,22,31,25,27,16 rcLwRagb:22,26,27,30,20,14,29,32 rchvpbn:41,29,36,9,31,17,19,18 rgmqzkns:18,21,52,52,10,7,18,22 rhcjnow:21,11,29,37,24,23,27,28 rhumvlg:28,12,33,30,32,29,19,17 rmtwzck:4,17,40,34,3,7,26,69 rpughn:14,33,30,33,9,27,29,25 rqRmshga:20,24,25,34,20,19,30,28 ruLvsa:8,14,33,42,13,31,8,51 rvluod:11,13,26,61,9,16,25,39 rvsukwR:11,4,19,63,5,16,35,47 rzwmeoj:21,21,33,23,8,24,28,42 scuwehot:25,45,57,29,6,14,10,14 seLhumk:30,32,31,31,25,15,14,22 sqwcupa:46,37,42,32,15,16,10,2 srjozcd:28,16,14,13,30,30,34,35 srvotda:29,27,18,35,24,26,20,21 svhwqmeu:20,29,27,33,17,20,28,26 tRmnoqdh:27,20,10,30,27,26,31,29 tboswqf:22,9,8,20,40,31,33,37 tdbcroq:15,12,14,10,33,45,28,43 teolmkgw:17,27,25,19,31,24,29,28 thjlLo:23,25,33,26,28,21,23,21 tkvarmhn:24,17,36,44,9,16,32,22 toblcps:28,9,11,15,38,23,31,45 tomLra:31,13,6,18,28,47,27,30 tqjLmfp:37,32,38,38,13,23,15,4 tsLomb:14,13,11,21,44,27,32,38 tvrdoek:15,33,27,22,30,18,24,31 tvzjReo:21,43,34,26,25,17,15,19 uLhfmep:3,78,35,26,6,16,10,26 ualovrjz:10,73,37,40,6,5,8,21 ubgkrztR:17,28,26,32,14,26,26,31 uczkrpqw:3,33,40,50,7,17,19,31 uelang:11,53,27,31,9,14,28,27 ueqalm:3,58,38,58,2,10,10,21 uevfRa:3,80,33,37,4,7,9,27 ugpmarb:18,32,28,27,22,20,28,25 uhrpnfkd:5,46,38,37,12,21,15,26 ukLezavc:6,34,55,45,6,8,16,30 ulrpqfsw:5,55,39,40,7,19,15,20 uoblRv:18,29,28,37,13,22,25,28 upvtRho:9,40,44,36,10,22,10,29 upvtcldq:8,49,45,40,7,10,13,28 utlzdgnc:14,31,25,33,21,25,19,32 uveRthzg:10,49,24,40,22,16,13,26 uvmpekc:5,53,38,42,10,19,10,23 uwLhv:6,67,33,41,5,12,11,25 waRupq:51,18,50,19,30,3,4,25 wepujgz:37,19,45,23,24,9,14,29 wfuLstgz:39,28,23,38,33,8,5,26 wgchRe:46,28,33,21,29,0,15,28 whnfkgl:30,25,34,27,30,9,19,26 wrclgqtL:40,27,24,28,36,1,11,33 wvpLhd:45,24,46,19,27,3,9,27 wvpuqLt:33,23,52,27,28,3,9,25 wzaRdnhu:49,28,32,22,33,2,3,31 zLRvmtua:32,45,39,30,15,12,12,15 zLhol:27,14,13,37,24,31,32,22 zRumpw:25,46,50,34,10,11,13,11 zaLepwsm:28,26,50,40,9,16,19,12 zbdovqun:16,5,4,13,51,38,34,39 zcLwob:26,31,46,25,15,22,26,9 zcnhefaw:30,27,42,33,13,14,21,20 zlfaok:23,25,26,30,19,28,22,27 zoflnrhe:28,15,21,28,26,25,29,28 ztnoLm:31,14,7,16,35,28,39,30 ztvoRbwr:21,14,9,21,34,35,30,36 zwmcLvf:39,36,46,39,9,11,14,6'.split(' ')) { const [c, v] = x.split(':'); table[c] = v.split(',').map(Number); }
+  // 賠率：樣本不多，所以先往平均值拉一點；平均拿回九成二，金幣才不會越猜越多
+  const BACK = 0.92, PRIOR = 48, odds = code => { const a = table[code]; if (!a) return null; const n = a.reduce((s, v) => s + v, 0); return a.map(v => { const x = Math.min(25, BACK * (n + PRIOR) / (v + PRIOR / 8)); return x < 10 ? Math.round(x * 10) / 10 : Math.round(x); }); };
+  if (typeof module !== 'undefined') module.exports = { table, odds }; else root.Odds = { table, odds }; })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 // balls.js
 // 8 顆球的塗鴉：噴漆底、半調網點、滴流，正面一個圖案、背面一個塗鴉字
 // 固定的八位選手；BALLS 是這場實際上場的八顆，其中一顆會換成玩家自己的球
@@ -638,8 +646,9 @@ function makeMine() {
       if (me.streak > 1) { const x = Math.round(Math.min(50, (me.streak - 1) * 10) * full); if (x) { sum += x; parts.push(say(`連勝 ${me.streak} 場 ${x}`, `${me.streak} in a row ${x}`)); } }
       return pay(sum, parts);
     },
-    // 猜球：猜中才有一筆，沒猜中給一點點。不用付金幣，也不會扣
-    called(hit, sec) { const sum = Math.max(1, Math.round((hit ? 60 : 5) * Math.min(1, sec / 45))); return pay(sum, [hit ? say(`猜中 ${sum}`, `right call ${sum}`) : say(`看完比賽 ${sum}`, `for watching ${sum}`)]); },
+    // 猜球：開跑時先扣押的金幣，猜中照賠率拿回來。金幣只能在遊戲裡賺，不能買也不能換錢
+    stake(n) { if (n > me.coins) return false; me.coins -= n; save(); return true; },
+    win(n) { me.coins += n; save(); },
   };
 }
 
@@ -1279,6 +1288,12 @@ function makeEditor(host) {
   const camera = new THREE.PerspectiveCamera(52, 1, 0.3, 900);
   let world, race, state = 'lobby', pick = 0, cam = 'mine', T = 0, speed = 1, hitI = 0, fxI = 0, tour = false, sound = true;
   const WARM = new THREE.Color(0xffb266);
+  // 押金幣：0 是免費猜。平台版不押，猜中直接照賠率給
+  const STAKES = [0, 10, 50, 100, 200], FREE = 20, betting = () => mode === 'guess' && !fixed() && !window.PORTAL && !!Odds.table[codeNow()];
+  let stake = 10; try { const n = +(localStorage.getItem('marble-stake') ?? 10); if (STAKES.includes(n)) stake = n; } catch {}
+  const codeNow = () => shared ? shared.code || '' : which === -4 ? wild : which === -1 ? '' : 'mine'; // 自製賽道不開押，免得搭一條穩贏的來刷
+  const oddsOf = i => { const o = mode === 'guess' && !fixed() && race?.slots && Odds.odds(codeNow()); return o ? o[race.slots[i]] : 0; };
+  const put = () => betting() && stake <= mine.me.coins ? stake : 0, prizeOf = i => { const n = put(), o = oddsOf(i); return n ? Math.round(n * o) : window.PORTAL && o ? Math.round(10 * o) : FREE; };
   let tilt = 0.65, baseFov = 54, yaw = 0, snap = true;
   const SAVE = { race: 'marble-stats', guess: 'marble-calls' }, stats = {}; // 兩種玩法的戰績分開記
   for (const k in SAVE) { stats[k] = { n: 0, win: 0 }; try { const s = JSON.parse(localStorage.getItem(SAVE[k])); if (s && s.n >= 0 && s.win >= 0) stats[k] = { n: +s.n, win: +s.win }; } catch {} }
@@ -1376,10 +1391,9 @@ function makeEditor(host) {
     try { const done = await sent; if (done && (state === at || state === 'lobby')) btn.textContent = done; } catch (e) { if (e.name !== 'AbortError') prompt(say('複製這個連結傳給朋友', 'Copy this link and send it to a friend'), url); }
   }
   const usual = () => { let n = -4; try { n = +(localStorage.getItem('marble-which') ?? -4); } catch {} return n >= 0 ? n : -4; }; // 沒在用自製賽道的人，每次打開都抽一條新的
-  // 換玩法：猜球先看今天那場，猜過了就用目前的賽道；競技不跑別人固定好的場次
+  // 換玩法：猜球先用目前的賽道；競技不跑別人固定好的場次
   function play(m) {
     mode = m; try { localStorage.setItem('marble-mode', m); } catch {} log('pick_mode', { mode });
-    if (m === 'guess' && daily.day !== today()) return joinDaily();
     if (fixed()) return choose(usual());
     dress(); newRace(); toLobby();
   }
@@ -1397,8 +1411,8 @@ function makeEditor(host) {
   function tryOut() { newRace(); test = true; start(true); setCam('lead'); }
   function drawTracks() {
     const free = freeSlot(), b = (n, name) => `<button data-track="${n}" aria-pressed="${n === which}">${name}</button>`;
-    document.querySelectorAll('[data-mode]').forEach(q => q.setAttribute('aria-pressed', q.dataset.mode === mode)); $('modes').querySelector('u').hidden = daily.day === today();
-    $('tracks').innerHTML = (mode === 'race' ? '' : b(-3, say('每日同一場', 'Daily race') + (daily.day === today() ? '' : '<u></u>'))) + (shared && !isDaily() ? b(-2, fixed() ? say('同場競猜', 'Shared race') : say('分享的賽道', 'Shared track')) : '') + b(-4, say('隨機賽道', 'Random') + ' ↻') + b(-1, say('霓虹夜城', 'Neon City')) + editor.slots().map((s, i) => (s ? b(i, say(`我的賽道 ${i + 1}`, `My track ${i + 1}`)) : '')).join('') + (mode === 'race' && free >= 0 && which >= 0 ? `<button id="fresh">＋ ${say('新賽道', 'New track')}</button>` : '');
+    document.querySelectorAll('[data-mode]').forEach(q => q.setAttribute('aria-pressed', q.dataset.mode === mode));
+    $('tracks').innerHTML = (shared && !isDaily() ? b(-2, fixed() ? say('同場競猜', 'Shared race') : say('分享的賽道', 'Shared track')) : '') + b(-4, say('隨機賽道', 'Random') + ' ↻') + b(-1, say('霓虹夜城', 'Neon City')) + editor.slots().map((s, i) => (s ? b(i, say(`我的賽道 ${i + 1}`, `My track ${i + 1}`)) : '')).join('') + (mode === 'race' ? '' : b(-3, say('每日同一場', 'Daily race') + (daily.day === today() ? '' : '<u></u>'))) + (mode === 'race' && free >= 0 && which >= 0 ? `<button id="fresh">＋ ${say('新賽道', 'New track')}</button>` : '');
     $('build').textContent = which >= 0 ? say('修改賽道', 'Edit track') : say('搭軌道', 'Build');
     $('build').hidden = $('ride').hidden = mode !== 'race'; $('picks').hidden = mode === 'race'; $('share').hidden = !!window.PORTAL || mode === 'race'; $('share').textContent = isDaily() ? say('找朋友猜今天這場', 'Challenge a friend to today\'s race') : fixed() ? say('再傳一次連結', 'Send the link again') : say('找朋友猜同一場', 'Share a race with a friend');
   }
@@ -1407,9 +1421,9 @@ function makeEditor(host) {
   function toLobby() {
     state = 'lobby'; tour = test = false; rewind(); drawTracks(); $('tour').textContent = say('看賽道', 'View track'); $('tour').setAttribute('aria-pressed', false);
     $('home').hidden = !window.lab; $('lobby').hidden = false; $('hud').hidden = $('result').hidden = $('edit').hidden = true; $('shout').textContent = '';
-    const locked = guessed(), done = locked && daily.seen; $('start').textContent = done ? say('再看一次', 'Watch again') : locked ? say('看比賽', 'Watch the race') : mode === 'guess' ? say('就猜這顆', 'Lock it in') : say('開始比賽', 'Start race'); $('picks').classList.toggle('locked', locked);
+    const locked = guessed(), done = locked && daily.seen; $('start').textContent = done ? say('再看一次', 'Watch again') : locked ? say('看比賽', 'Watch the race') : isDaily() || fixed() ? say('就猜這顆', 'Lock it in') : say('開始比賽', 'Start race'); $('picks').classList.toggle('locked', locked);
     $('score').textContent = isDaily() ? dailyLine(locked, done) : fixed() ? say('拿到連結的人看的都是同一場。先選一顆猜它會贏，再跟朋友比誰猜對。這場不給金幣。', 'Everyone with this link sees the same race. Pick your winner, then compare with friends. No coins in this one.')
-      : mode === 'guess' ? say('選一顆你覺得會贏的球，然後看比賽。猜中就有金幣。', 'Pick the marble you think will win, then watch. Call it right to earn coins.') + (which === -4 ? say(`這條有${traps().join('、')}，按 ↻ 可以重抽。`, ` This track has ${traps().join(', ')}. Tap ↻ to reroll.`) : '')
+      : mode === 'guess' ? (betting() ? say('押金幣猜贏家，猜中照賠率拿。金幣去競技賺。', 'Stake coins on the winner. A right call pays the multiplier. Earn coins in Race.') : say('選一顆你覺得會贏的球，然後看比賽。猜中就有金幣。', 'Pick the marble you think will win, then watch. Call it right to earn coins.')) + (which === -4 && !betting() ? say(`這條有${traps().join('、')}，按 ↻ 可以重抽。`, ` This track has ${traps().join(', ')}. Tap ↻ to reroll.`) : '')
       : which === -4 ? say(`左右操控你的球，搶第一。每顆球都有三次衝刺。這條有${traps().join('、')}，按 ↻ 可以重抽。`, `Steer left and right and get there first. Every marble has three dashes. This track has ${traps().join(', ')}. Tap ↻ to reroll.`) : say('左右操控你的球，搶第一。每顆球都有三次衝刺，對手也會用。', 'Steer left and right and get there first. Every marble has three dashes, and rivals use theirs.');
     if (isDaily()) { $('record').hidden = !daily.n; $('record').innerHTML = dailyRecord(); drawPicks(); return; }
     const st = stats[mode]; $('record').hidden = !st.n; $('record').innerHTML = mode === 'guess' ? say(`猜中 <b>${st.win}</b>／${st.n} 場`, `Called <b>${st.win}</b> of ${st.n}`) : say(`戰績 <b>${st.win}</b> 勝／${st.n} 場`, `Record <b>${st.win}</b> of ${st.n} won`);
@@ -1427,7 +1441,12 @@ function makeEditor(host) {
     const open = daily.day === shared.day && !daily.seen, n = daily.n - open, win = daily.win - (open && daily.hit), run = daily.day >= shared.day - 1 ? daily.run : 0;
     return [run && say(`連續 <b>${run}</b> 天`, `Day streak <b>${run}</b>`), n && say(`猜中 <b>${win}</b>／${n} 場`, `Called <b>${win}</b> of ${n}`), !open && daily.hot > 1 && say(`連中 <b>${daily.hot}</b> 場`, `<b>${daily.hot}</b> in a row`)].filter(Boolean).join(say('，', ' · '));
   }
-  function drawPicks() { [...$('picks').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === pick)); $('coins').textContent = mine.me.coins; if (seat >= 0) { $('ride').firstElementChild.style.setProperty('--c', `url(${badges[seat]})`); $('ride').children[1].textContent = BALLS[seat].name; } }
+  function drawPicks() {
+    [...$('picks').children].forEach(b => { b.setAttribute('aria-pressed', +b.dataset.i === pick); const o = race && oddsOf(+b.dataset.i), e = b.querySelector('em'); e.hidden = !o; e.textContent = o ? '×' + o : ''; });
+    const bet = !!race && betting(); $('stakes').hidden = !bet; $('lobby').classList.toggle('bet', bet);
+    if (bet) $('stakes').innerHTML = STAKES.map(n => `<button data-stake="${n}" aria-pressed="${n === put()}" ${n > mine.me.coins ? 'disabled' : ''}>${n || say('免費', 'Free')}</button>`).join('');
+    if (race && state === 'lobby' && mode === 'guess' && !fixed()) $('start').textContent = put() ? say(`押 ${put()}，猜中拿 ${prizeOf(pick)}`, `Stake ${put()} to win ${prizeOf(pick)}`) : say(`猜這顆，猜中拿 ${prizeOf(pick)}`, `Right call wins ${prizeOf(pick)}`);
+     $('coins').textContent = mine.me.coins; if (seat >= 0) { $('ride').firstElementChild.style.setProperty('--c', `url(${badges[seat]})`); $('ride').children[1].textContent = BALLS[seat].name; } }
 
   /* 我的球：頂替一位顏色相近的選手上場 */
   function dress(look = mine.me.look) {
@@ -1461,6 +1480,7 @@ function makeEditor(host) {
       if (shared.day !== today()) return joinDaily(); // 大廳開著放到換日，先換成今天的
       daily = Daily.guess(daily, shared.day, pick, race.order[0] === pick); saveDaily();
     }
+    if (!isReplay && mode === 'guess' && !fixed()) { const n = put(); race.bet = { stake: n, prize: prizeOf(pick), odds: oddsOf(pick) }; mine.stake(n); log('guess', { stake: n, odds: race.bet.odds }); }
     wake(); const driving = !isReplay && !test && mode === 'race'; if (driving) liveRace(); rewind(); world.mark(-1); state = 'race'; race.counted = isReplay || fixed(); recentre();
     $('lobby').hidden = $('result').hidden = $('edit').hidden = true; $('hud').hidden = false; $('leave').textContent = test ? say('回去改', 'Back to edit') : say('離開', 'Leave'); setCam(calm && !driving ? 'all' : 'mine'); document.querySelector('[data-cam=mine]').textContent = mode === 'guess' ? say('我猜的', 'My pick') : say('我的球', 'My ball'); $('pad').hidden = !driving; $('board').classList.toggle('pure', !driving);
     log(isReplay ? 'replay' : 'race_start', { track: which === -1 ? 'official' : which === -3 ? 'daily' : which === -2 ? 'shared' : which === -4 ? 'random' : 'custom', test, mode }); shout(say('出發！', 'GO!'), 1200); board(true);
@@ -1472,7 +1492,7 @@ function makeEditor(host) {
   function finish() {
     state = 'result'; snap = true; recentre(); T = race.duration - 0.05;
     const place = race.order.indexOf(pick) + 1, won = place === 1; $('prize').hidden = true; if (!test) log('race_finish', { mode, place, first_time: !race.counted });
-    if (!race.counted) { const got = mode === 'guess' ? mine.called(won, race.winT) : mine.earn(place, race.winT), st = stats[mode]; $('prize').hidden = false; $('prize').innerHTML = `<b>+${got.sum} ${say('金幣', 'coins')}</b>${got.text}`; st.n++; st.win += won; race.counted = true; try { localStorage.setItem(SAVE[mode], JSON.stringify(st)); } catch {} }
+    if (!race.counted) { const st = stats[mode], q = race.bet; let got; if (q) { if (won) mine.win(q.prize); } else got = mine.earn(place, race.winT); $('prize').hidden = false; $('prize').innerHTML = got ? `<b>+${got.sum} ${say('金幣', 'coins')}</b>${got.text}` : (won ? `<b>+${q.prize} ${say('金幣', 'coins')}</b>` + (q.odds && q.stake ? say(`押 ${q.stake}，賠率 ×${q.odds}`, `${q.stake} at ×${q.odds}`) : '') : q.stake ? `<b>-${q.stake} ${say('金幣', 'coins')}</b>` : '') + `<span>${say(`現在有 ${mine.me.coins} 金幣`, `You have ${mine.me.coins} coins`)}</span>`; st.n++; st.win += won; race.counted = true; try { localStorage.setItem(SAVE[mode], JSON.stringify(st)); } catch {} }
     if (guessed()) { daily.seen = true; saveDaily(); $('prize').hidden = false; $('prize').innerHTML = `<span>${dailyRecord()}</span><span>${say(`下一場 ${wait()}開始`, `Next race ${wait()}`)}</span>`; }
     $('prize').classList.toggle('plain', isDaily()); $('tell').hidden = !isDaily() || !!window.PORTAL; $('tell').textContent = say('找朋友猜今天這場', 'Challenge a friend to today\'s race');
     $('verdict').textContent = ((w, me) => test ? say(`試跑完成，${w}跑了 ${race.winT.toFixed(1)} 秒`, `Test done. ${w} took ${race.winT.toFixed(1)} s`)
@@ -1604,7 +1624,7 @@ function makeEditor(host) {
     const el = $('tag'); el.hidden = state === 'result' || state === 'garage' || state === 'edit' || test || (state === 'lobby' && tour);
     if (el.hidden) return;
     tmp.copy(world.marbles[pick].position); tmp.y += 0.85; tmp.project(camera);
-    if (tmp.z > 1) { el.hidden = true; return; }
+    if (tmp.z > 1 || state === 'lobby' && (1 - tmp.y) / 2 * innerHeight - 8 > $('lobby').getBoundingClientRect().top) { el.hidden = true; return; } // 被選單蓋住就不顯示
     el.textContent = BALLS[pick].name; el.style.transform = `translate(${(tmp.x + 1) / 2 * innerWidth}px,${(1 - tmp.y) / 2 * innerHeight - 8}px) translate(-50%,-100%)`;
   }
 
@@ -1670,7 +1690,7 @@ function makeEditor(host) {
 
   function fillLists() {
     const order = BALLS.map((_, i) => i).sort((a, b) => (b === seat) - (a === seat)); // 自己的球排第一
-    $('picks').innerHTML = order.map(i => `<button data-i="${i}">${dots(i)}<span>${BALLS[i].name}</span></button>`).join('');
+    $('picks').innerHTML = order.map(i => `<button data-i="${i}">${dots(i)}<span>${BALLS[i].name}</span><em hidden></em></button>`).join('');
     $('board').innerHTML = BALLS.map((b, i) => `<div><b></b>${dots(i)}<span>${b.name}</span><s><u></u><u></u><u></u></s><em></em></div>`).join('');
     [...$('picks').children].forEach(b => (b.onclick = () => { if (guessed()) return; pick = +b.dataset.i; drawPicks(); }));
   }
@@ -1679,6 +1699,7 @@ function makeEditor(host) {
   $('replay').onclick = () => (test ? tryOut() : start(true));
   $('leave').onclick = () => { if (test) return edit(which); if (mode === 'guess' && !fixed() && !race.counted) newRace(); toLobby(); }; // 猜球看到一半離開就換一場，不能看完再改猜
   $('tracks').onclick = e => { if (e.target.id === 'fresh') return edit(freeSlot()); const b = e.target.closest('[data-track]'); if (b && (+b.dataset.track !== which || which === -4 || isDaily() && shared.day !== today())) choose(+b.dataset.track); };
+  $('stakes').onclick = e => { const b = e.target.closest('[data-stake]'); if (!b || b.disabled) return; stake = +b.dataset.stake; try { localStorage.setItem('marble-stake', stake); } catch {} drawPicks(); };
   document.querySelectorAll('[data-mode]').forEach(b => (b.onclick = () => b.dataset.mode !== mode && play(b.dataset.mode)));
   $('build').onclick = () => edit(which >= 0 ? which : Math.max(0, freeSlot()));
   $('share').onclick = $('tell').onclick = share;
@@ -1745,7 +1766,7 @@ function makeEditor(host) {
     BALLS.forEach((_, i) => { art.push(paintBall(i)); badges.push(ballBadge(art[i])); });
     world = buildWorld(art, renderer, post); resize(); dress();
     editor = makeEditor({ setTrack: useTrack, mark: n => world.mark(n), editing: () => state === 'edit' });
-    const broken = /^#race=/.test(location.hash); if (!follow(location.hash)) { if (mode === 'guess' && daily.day !== today()) joinDaily(); else choose(usual()); if (broken) { if (!isDaily()) setHash(''); $('score').textContent = say('這個連結壞了，請朋友再傳一次。你也可以先自己玩一場。', 'This link is broken. Ask your friend for a new one, or play a race yourself.'); } } $('load').remove(); requestAnimationFrame(loop);
+    const broken = /^#race=/.test(location.hash); if (!follow(location.hash)) { choose(usual()); if (broken) { setHash(''); $('score').textContent = say('這個連結壞了，請朋友再傳一次。你也可以先自己玩一場。', 'This link is broken. Ask your friend for a new one, or play a race yourself.'); } } $('load').remove(); requestAnimationFrame(loop);
   });
   // 測試用：跳到指定秒數
   window.marbleDebug = {
@@ -1754,7 +1775,7 @@ function makeEditor(host) {
       window.marbleDebug.manual = true; ROSTER.forEach((b, i) => { BALLS[i] = b; world.skin(i, art[i], b.color); badges[i] = ballBadge(art[i]); }); seat = -1; live = null; useTrack(M.buildTrack(M.expand(code))); race = M.race(track, seed); close(); toLobby();
       renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.resize(2); camera.aspect = w / h; camera.fov = baseFov = 62; camera.updateProjectionMatrix(); snap = true; return { race, track, badges };
     },
-    roll() { start(true); setCam('lead'); $('hud').hidden = true; }, tick: dt => { frame(last + dt * 1000); return { T, state, order: ranking(), part: (track.parts.find(q => sOf(lead) < q.s1) || track.parts.at(-1)).kind }; }, look: (c, who) => { if (who !== undefined) pick = who; setCam(c); },
+    betting, oddsOf, roll() { start(true); setCam('lead'); $('hud').hidden = true; }, tick: dt => { frame(last + dt * 1000); return { T, state, order: ranking(), part: (track.parts.find(q => sOf(lead) < q.s1) || track.parts.at(-1)).kind }; }, look: (c, who) => { if (who !== undefined) pick = who; setCam(c); },
     // 不靠 requestAnimationFrame 推進 n 格，回傳每格平均毫秒（含 GPU）
     step: n => { const px = new Uint8Array(4), gl = renderer.getContext(), t = performance.now(); for (let i = 0; i < n; i++) { frame(last + 1000 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / n; },
     post, mine, level, watch, renderer, seek: t => { T = t; hitI = race.hits.filter(h => h[0] <= t).length; fxI = race.fx.filter(h => h[0] <= t).length; snap = true; }, steer: steerTo, dash, live: () => live && race, race: () => race, track: () => track, use: code => { useTrack(M.buildTrack(M.expand(code))); newRace(); toLobby(); }, info: () => ({ quality, roll: rolling.last, zoom: { ...zoom }, fov: camera.fov, T, state, winT: race.winT, lastT: race.lastT, gate: race.gateOpen, draws: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
