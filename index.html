@@ -3,8 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vibeweb100 實驗室</title>
-<meta http-equiv="refresh" content="0; url=pack/">
+<title>vibeweb100 lab</title>
+<meta name="description" content="Small games you can play right in your browser. 打開網頁就能玩的小遊戲。">
+<meta property="og:title" content="vibeweb100 lab">
+<meta property="og:description" content="Small games you can play right in your browser. 打開網頁就能玩的小遊戲。">
+<meta property="og:image" content="https://lab.vibeweb100.com/marble/og.jpg">
+<meta property="og:url" content="https://lab.vibeweb100.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lab.vibeweb100.com/">
+<script src="lab.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@700&family=Noto+Sans+TC:wght@500;900&display=swap">
+<style>
+/* 每個遊戲佔一整塊，用自己的世界當背景。新增遊戲：複製一個 <a class="game">，補上背景和 data-en 就好 */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:#0b0d12;color:#fff;font:500 17px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 20px}
+h1{font-size:17px;font-weight:900}
+#lang{font:inherit;color:inherit;background:none;border:0;min-width:48px;min-height:44px;padding:0 12px;cursor:pointer}
+main{flex:1;display:flex;min-height:560px}
+.game{position:relative;flex:1;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;color:inherit;text-decoration:none;isolation:isolate;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1)}
+.game h2{line-height:1;margin-bottom:8px}
+.game p{max-width:24em;margin-bottom:18px;text-wrap:balance}
+.go{align-self:flex-start;display:grid;place-items:center;min-height:52px;padding:0 28px;font-weight:900;font-size:19px;transition:transform .2s}
+.game:hover .go{transform:translateY(-3px)}
+.game:focus-visible{outline:4px solid #fff;outline-offset:-8px}
+#lang:focus-visible{outline:3px solid #fff}
+@media(hover:hover) and (min-width:761px){.game:hover{flex-grow:1.18}}
+
+.marble video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-2;background:#04070e url(home/marble.jpg) 50% 40%/cover}
+.marble::before{content:"";position:absolute;inset:auto 0 0;height:62%;z-index:-1;background:linear-gradient(#04070e00,#04070ef0 78%)}
+.marble h2{font:400 clamp(52px,6.4vw,92px)/.95 Bangers,"Noto Sans TC",sans-serif;color:#ffe11f;letter-spacing:.01em}
+html[lang="zh-Hant"] .marble h2{font-weight:900;font-size:clamp(44px,5.4vw,78px);line-height:1.05}
+.marble .go{background:#19e6ff;color:#03121a;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+
+.cats{color:#1b1f24;background:#f7d33c}
+.cats h2{font:700 clamp(40px,4.8vw,70px)/1.02 Fredoka,"Noto Sans TC",sans-serif}
+html[lang="zh-Hant"] .cats h2{font-weight:900}
+.cats .go{background:#1b1f24;color:#fff;border-radius:26px}
+.fan{position:absolute;inset:0 0 250px;z-index:-1}
+.fan img{position:absolute;left:50%;top:54%;height:min(66%,400px);aspect-ratio:3/4.6;object-fit:cover;border-radius:14px;border:5px solid #fff;box-shadow:0 10px 24px #6b4a0040;transform-origin:50% 130%;transform:translate(-50%,-50%) rotate(calc(var(--k)*13deg));transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+.cats:hover .fan img{transform:translate(-50%,-50%) rotate(calc(var(--k)*17deg))}
+
+@media(max-width:760px){
+  main{flex-direction:column;min-height:0}.game{flex:none;height:max(430px,58svh);padding:20px}
+  .fan{inset:0 0 196px}.fan img{border-width:4px;border-radius:11px}
+  .game p{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){.game,.go,.fan img{transition:none}}
+</style>
 </head>
-<body><a href="pack/">前往拆卡</a></body>
+<body>
+<header><h1>vibeweb100 lab</h1><button id="lang" data-en="中文">EN</button></header>
+<main>
+  <a class="game marble" href="marble/" data-game="marble">
+    <video src="home/marble.mp4" poster="home/marble.jpg" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <h2 data-en="Marble Race">彈珠賽跑</h2>
+    <p data-en="Pick a marble, nudge it to the finish, or build your own track.">選一顆彈珠，幫它推一把衝到終點，也能自己搭賽道。</p>
+    <span class="go" data-en="Race">開始比賽</span>
+  </a>
+  <a class="game cats" href="pack/" data-game="pack">
+    <div class="fan" aria-hidden="true"><img src="home/cat4.webp" alt="" style="--k:-2"><img src="home/cat2.webp" alt="" style="--k:-1"><img src="home/cat5.webp" alt="" style="--k:2"><img src="home/cat3.webp" alt="" style="--k:1"><img src="home/cat1.webp" alt="" style="--k:0"></div>
+    <h2 data-en="Cat Pack Opening">貓咪大集合</h2>
+    <p data-en="Tear open a pack and see which cats you get. Collect all 40.">撕開卡包，看看抽到哪隻貓，把 40 張收集齊。</p>
+    <span class="go" data-en="Open a pack">拆一包</span>
+  </a>
+</main>
+<script>
+const $all = document.querySelectorAll('[data-en]'), video = document.querySelector('video');
+const q = new URLSearchParams(location.search).get('lang');
+let lang = /^(zh|en)$/.test(q) ? q : null;
+try { lang = lang || localStorage.getItem('labLang'); } catch {}
+lang = lang || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+function apply() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  $all.forEach(e => { e.dataset.zh ??= e.textContent; e.textContent = lang === 'en' ? e.dataset.en : e.dataset.zh; });
+  document.getElementById('lang').setAttribute('aria-label', lang === 'en' ? '切換成中文' : 'Switch to English');
+}
+apply();
+document.getElementById('lang').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; try { for (const k of ['labLang', 'marble-lang', 'packLang']) localStorage.setItem(k, lang); } catch {} apply(); }; // 遊戲裡也跟著換
+document.querySelectorAll('.game').forEach(a => a.addEventListener('click', () => lab.track('open_game', { game: a.dataset.game })));
+// 看得到才播，省電；系統設定減少動態時只放靜態圖
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(video);
+</script>
+</body>
 </html>

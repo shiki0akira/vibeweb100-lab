@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Marble Race</title>
+<meta name="description" content="Pick a marble, nudge it to the finish, or build your own track. Free in your browser. 選一顆彈珠，幫它衝到終點，也能自己搭賽道。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marble Race: which one wins?">
+<meta property="og:description" content="Pick a marble, nudge it to the finish, or build your own track. 猜猜哪顆彈珠會贏？">
+<meta property="og:url" content="https://lab.vibeweb100.com/marble/">
+<meta property="og:image" content="https://lab.vibeweb100.com/marble/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lab.vibeweb100.com/marble/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff5a2e'/%3E%3Cpath d='M18 5 8 18h7l-2 9 11-14h-7z' fill='%23ffe11f' stroke='%2303121a' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script src="../lab.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Bangers&family=Noto+Sans+TC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#03121a;--sky:#04070e;--c:#19e6ff;--m:#ffae4a;--on:#19e6ff2b}
+.sheet,#board,#where,#cams,#tag,#leave,#centre,#plan,#note,#done{background:linear-gradient(160deg,#19e6ff1f,#0000 38%,#ffae4a14),#060b16a8;border:1px solid #19e6ff66;box-shadow:inset 0 1px 0 #ffffff2e,0 0 22px #19e6ff26,0 16px 40px #000a;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+.sheet{border-top:2px solid var(--c);border-bottom:2px solid var(--m)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--sky);color:#fff;font:500 16px/1.4 "Chakra Petch","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sheet{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto;border-radius:6px;padding:20px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;text-shadow:0 0 16px #19e6ffb3}
+h2{font-size:28px;line-height:1.15;margin:0 0 4px;font-weight:900}
+p{margin:6px 0 14px}
+#picks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:14px}
+#picks button{display:grid;justify-items:center;gap:6px;padding:10px 0 8px;border-radius:4px;font-size:14px}
+#picks button:hover{background:#19e6ff1a}
+#picks [aria-pressed=true]{background:var(--on);box-shadow:inset 0 0 0 1.5px var(--c),0 0 14px #19e6ff59}
+i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fffc 0 5%,transparent 20%),var(--c) center/cover;box-shadow:inset -2px -3px 5px #0004}
+#picks i{width:50px;height:50px}
+#picks span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px}.top h1,.top input{flex:1}
+.top .alt{padding:0 14px}
+.coin{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;color:#ffd08a}
+.coin::before,#prize b::before,#shelf small::before{content:"";display:inline-block;flex:none;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d6,#ffb545 45%,#b86a10);vertical-align:-.05em}
+#record{width:max-content;margin:-6px 0 12px;padding:3px 12px;border-radius:4px;font-size:14px;color:#ffe3b8;background:#ffae4a1c;box-shadow:inset 2px 0 0 var(--m)}#record b{font-size:17px;color:#ffc772}
+#prize{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:14px;color:#ffe3b8}
+#prize b{font-size:18px;color:#ffc772}#prize b::before{margin-right:6px}
+#called{font:inherit;font-size:18px;color:#fff;background:#ffffff12;border:0;border-bottom:2px solid #19e6ff80;border-radius:4px 4px 0 0;height:44px;padding:0 12px}
+#called::placeholder{color:#ffffffa6}#called:focus{outline:0;border-color:var(--c);background:#ffffff1f}
+#pad{--low:22px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stick{position:fixed;left:26px;bottom:calc(var(--low) + 18px);width:168px;height:72px;border-radius:36px;display:none;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none;background:#060b1680;box-shadow:inset 0 0 0 2px #19e6ff59;opacity:.8;transition:opacity .2s}
+#stick svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#stick i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#dffbff,#19e6ff 42%,#0b7fa0);box-shadow:0 0 20px #19e6ff80,0 4px 10px #0009;transform:translateX(calc(var(--x,0)*52px))}
+#stick.held{opacity:1;box-shadow:inset 0 0 0 2px #19e6ff,0 0 26px #19e6ff40}
+#stick.hint i{animation:sway 1.6s ease-in-out infinite}@keyframes sway{0%,100%{transform:translateX(-34px)}50%{transform:translateX(34px)}}
+#keys{position:fixed;left:22px;bottom:26px;display:flex;gap:8px}#keys button{width:60px;height:56px;border-radius:8px;font-weight:700;font-size:20px;background:#060b1699;box-shadow:inset 0 0 0 1px #19e6ff80,inset 0 -4px 0 #19e6ff40;touch-action:none}#keys button:active{background:#19e6ff59}
+#dash{position:fixed;right:20px;bottom:var(--low);width:112px;height:112px;border-radius:50%;display:grid;place-items:center;touch-action:none;background:radial-gradient(circle at 36% 26%,#ffd79a,#ff9a2e 48%,#b04a00);box-shadow:0 0 0 5px #060b16b3,0 0 0 8px #ffae4a,0 0 30px #ffae4a66,0 6px 16px #000a;transition:transform .09s,filter .2s}
+#dash svg{width:50px;fill:none;stroke:#1c0d00;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#dash b{position:absolute;right:-6px;top:-6px;min-width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:#060b16;color:#ffd79a;font-size:22px;font-weight:900;box-shadow:0 0 0 2px #ffae4a}
+#dash:active,#dash.go-now{transform:scale(.9);filter:brightness(1.35)}#dash.out{filter:grayscale(1) brightness(.5);box-shadow:0 0 0 5px #060b16b3}
+@media(pointer:coarse){#stick{display:flex}#keys{display:none}}@media(prefers-reduced-motion:reduce){#stick.hint i{animation:none}}
+#tabs{display:flex;gap:4px;margin:12px 0 8px}
+#tabs button{flex:1;border-radius:4px;background:#ffffff12}
+#tabs [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
+#shelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:188px;align-content:start;margin-bottom:12px;overflow-y:auto;scrollbar-width:thin}
+#shelf button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 0 4px;height:92px;border-radius:4px;font-size:14px;line-height:1.2;white-space:nowrap}
+#shelf button:hover{background:#19e6ff1a}
+#shelf [aria-pressed=true]{background:var(--on);box-shadow:inset 0 0 0 1.5px var(--c)}
+#shelf i{width:36px;height:36px}#shelf small{font-size:13px;color:#ffd08a}#shelf small::before{margin-right:3px}
+#shelf .matte{background:var(--c);box-shadow:none}
+#shelf .jelly{opacity:.65;box-shadow:inset 0 0 0 2px #fff9}
+#shelf .metal{background:linear-gradient(155deg,#fff,var(--c) 32%,#0009 58%,var(--c) 75%,#fffc),var(--c)}
+#shelf .neon{box-shadow:0 0 14px 3px var(--c)}
+.go:disabled{background:#ffffff26;color:#ffffffb3;cursor:default}
+.row{display:flex;gap:8px}
+.go{flex:1;background:var(--c);color:var(--ink);font-weight:900;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));font-size:20px;min-height:54px;padding:0 16px}
+.go:hover{background:#8df4ff}
+.alt{background:#ffae4a1c;box-shadow:inset 0 0 0 1px #ffae4aa6;border-radius:4px;padding:0 18px;white-space:nowrap}
+.alt:hover{background:#ffae4a45}
+#home{position:fixed;left:12px;top:12px;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:6px;color:#fff;text-decoration:none;background:#060b16a8;box-shadow:inset 0 0 0 1px #19e6ff66}
+#home:has(~ #lobby[hidden]){display:none}
+#home:focus-visible{outline:3px solid #fff}
+#share{display:block;width:100%;margin-top:8px}
+#board{position:fixed;left:12px;top:12px;width:148px;height:266px;border-radius:6px}
+#board div{position:absolute;left:4px;right:4px;top:4px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:3px;transition:transform .3s}
+#board span,#list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:inherit}
+#board .me{background:var(--on);box-shadow:inset 0 0 0 1px #19e6ff99}
+#board b{width:14px;font-weight:400;text-align:center}
+#board em{margin-left:auto;font-style:normal;font-size:13px}
+#where{position:fixed;right:12px;top:12px;border-radius:6px;padding:8px 14px}
+#leave{position:fixed;right:12px;top:60px;border-radius:6px;padding:0 14px}
+#centre{position:fixed;right:12px;top:116px;border-radius:6px;padding:0 14px;color:#8df4ff}
+#cams{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;border-radius:6px;padding:4px;white-space:nowrap}
+#cams button{padding:0 14px;border-radius:3px}
+#cams [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
+#tag{position:fixed;left:0;top:0;border-radius:4px;padding:2px 10px;font-size:14px;pointer-events:none;white-space:nowrap}
+#tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--c);border-bottom:0}
+#shout{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(32px,8vw,60px);line-height:1.1;color:#fff;text-align:center;width:90%;text-shadow:0 0 24px #ffae4a,0 0 5px #000c;font-weight:900;pointer-events:none}
+#list{list-style:none;margin:12px 0 16px;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:2px 12px}
+#list li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:3px}
+#list .me{background:var(--on)}
+#list li{white-space:nowrap}#list span{margin-left:auto;font-size:14px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font-size:22px;background:var(--sky);padding:16px}
+#tracks{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;scrollbar-width:none}
+#tracks button{flex:none;padding:0 14px;border-radius:4px;background:#ffffff12;white-space:nowrap}
+#tracks [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
+#plan{position:fixed;left:12px;top:12px;border-radius:6px;padding:8px 14px;line-height:1.35;max-width:calc(100% - 130px)}
+#plan b{display:block;font-size:18px;font-weight:900}#facts{font-size:14px}
+#done{position:fixed;right:12px;top:12px;border-radius:6px;padding:0 20px;color:#8df4ff}
+#whole{position:fixed;right:12px;top:64px;border-radius:6px;padding:0 14px;background:#060b16a8;box-shadow:inset 0 0 0 1px #ffffff40}
+#whole[aria-pressed=true]{background:var(--on);box-shadow:inset 0 0 0 1px var(--c)}
+#note{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);border-radius:6px;padding:10px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;border-color:var(--m);background:#1c1206e6}
+#edit .sheet{padding:10px;display:grid;gap:8px;overflow:hidden}
+#edit svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#chain{position:relative;display:flex;gap:4px;overflow-x:auto;align-items:center;scrollbar-width:none}
+#chain button,#chain span{flex:none;min-width:44px;height:44px;display:grid;place-items:center;border-radius:4px;background:#ffffff0f;font-size:14px;padding:0 8px}
+#chain span{background:none;color:#ffffffb3}
+#chain [aria-pressed=true]{background:var(--on);box-shadow:inset 0 0 0 2px var(--c)}
+#kit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,60px);gap:4px}
+.seg{display:flex;gap:4px}.seg button{flex:1;border-radius:4px;background:#ffffff12;white-space:nowrap;padding:0 6px}.seg [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
+#kit button{display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;line-height:1.2;border-radius:4px;background:#ffffff12;white-space:nowrap;padding:0}
+#kit button:hover{background:var(--on)}
+#kit [aria-disabled=true]{opacity:.3}
+#tools{display:flex;gap:4px}
+#tools .t{padding:0 10px;border-radius:4px;background:#ffffff12;white-space:nowrap}
+#tools .t:disabled{opacity:.35;cursor:default}
+#tools .go{min-height:48px;font-size:18px;padding:0 10px}
+@media(max-width:620px){
+ #picks{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{padding:16px}
+ h2{font-size:22px}#list{gap:2px 4px}#list li{padding:6px 8px;gap:6px}
+ #board{width:132px;height:218px}#board div{height:26px;font-size:14px;gap:6px;padding:0 6px}#board em{display:none}
+ #cams button{padding:0 10px;font-size:15px}
+ h1{font-size:26px}#lobby .top{gap:7px}#pad{--low:92px}#keys{bottom:96px}
+ #shelf{grid-template-columns:repeat(4,minmax(0,1fr));height:200px}.top .alt{padding:0 10px}
+ #lobby .alt{padding:0 10px}#lobby .go{font-size:18px;padding:0 8px}
+}
+@media(max-height:560px){#picks{grid-template-columns:repeat(8,minmax(0,1fr))}#board{display:none}}
+@media(prefers-reduced-motion:reduce){#board div{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="彈珠賽道 3D 畫面"></canvas>
+<div id="load">正在鋪賽道…</div>
+<script>
+// 檔案沒載到或畫面開不起來時，給一顆重試的按鈕，不要一直卡在載入中
+addEventListener('error', e => {
+  const box = document.getElementById('load'); if (!box || box.dataset.bad || (e.target !== window && !/three|\.js\?v=/.test(e.target.src || ''))) return; // 字體或統計被擋不影響遊戲
+  box.dataset.bad = 1;
+  const zh = /^zh/i.test(navigator.language), b = document.createElement('button'); b.className = 'go'; b.style.flex = 'none'; b.textContent = zh ? '再試一次' : 'Try again'; b.onclick = () => location.reload();
+  box.textContent = zh ? '賽道沒有載入完成。' : 'The track did not finish loading.'; box.append(b); box.style.gap = '16px';
+}, true);
+</script>
+
+<a id="home" href="../" data-en="More games" hidden>更多遊戲</a>
+<section class="sheet" id="lobby" hidden>
+  <div class="top"><h1 data-en="Marble Race">彈珠賽跑</h1><span class="coin" id="coins" aria-label="金幣">0</span><button class="alt" id="dress" data-en="My marble">改造我的球</button><button class="alt" id="lang" data-en="中文" aria-label="Language">EN</button></div>
+  <div id="tracks"></div>
+  <p id="score">選一顆球，猜它會第一個到終點。</p>
+  <div id="record" hidden></div>
+  <div id="picks"></div>
+  <div class="row"><button class="go" id="start" data-en="Start race">開始比賽</button><button class="alt" id="tour" aria-pressed="false">看賽道</button><button class="alt" id="build">搭軌道</button></div>
+  <button class="alt" id="share">找朋友猜同一場</button>
+</section>
+
+<div id="hud" hidden>
+  <div id="board"></div>
+  <div id="where"></div>
+  <button id="leave">離開</button>
+  <div id="cams">
+    <button data-cam="mine" data-en="My pick">我的球</button><button data-cam="lead" data-en="Leader">領先</button><button data-cam="all" data-en="Overview">全景</button><button id="fast" aria-pressed="false" data-en="2×">2 倍速</button><button id="mute" aria-pressed="true" data-en="Sound">聲音</button>
+  </div>
+</div>
+<div id="pad" hidden>
+  <div id="stick" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M18 5 8 14l10 9"/></svg><i></i><svg viewBox="0 0 28 28"><path d="m10 5 10 9-10 9"/></svg></div>
+  <div id="keys"><button id="left" aria-label="左" data-en-label="Left">A</button><button id="right" aria-label="右" data-en-label="Right">D</button></div>
+  <button id="dash" aria-label="衝刺" data-en-label="Dash"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="m8 6 14 14L8 34M25 6l14 14-14 14"/></svg><b>3</b></button>
+</div>
+<section class="sheet" id="garage" hidden aria-label="改造我的球">
+  <div class="top"><input id="called" maxlength="10" placeholder="幫球取名字 / Name" aria-label="球的名字" autocomplete="off"><span class="coin" id="purse" aria-label="金幣">0</span></div>
+  <div id="tabs"><button data-tab="color" data-en="Colour">顏色</button><button data-tab="style" data-en="Pattern">圖案</button><button data-tab="tag" data-en="Graffiti">塗鴉</button><button data-tab="finish" data-en="Material">材質</button></div>
+  <div id="shelf"></div>
+  <div class="row"><button class="go" id="wear">就用這顆</button><button class="alt" id="back" data-en="Cancel">取消</button></div>
+</section>
+<div id="edit" hidden>
+  <div id="plan"><b id="mine"></b><span id="facts"></span></div>
+  <button id="done" data-en="Done">完成</button>
+  <button id="whole" aria-pressed="false" data-en="See all">看全部</button>
+  <div id="note" role="status" hidden></div>
+  <section class="sheet" aria-label="搭軌道">
+    <div id="chain" aria-label="目前的賽道"></div>
+    <div class="seg" role="group" aria-label="零件分類"><button data-cat="road" data-en="Track">軌道</button><button data-cat="bounce" data-en="Bounce">彈跳加速</button><button data-cat="trap" data-en="Traps">機關</button></div>
+    <div id="kit" aria-label="零件"></div>
+    <div id="tools"><button class="t" id="undo" data-en="Undo">復原</button><button class="t" id="redo" data-en="Redo">重做</button><button class="t" id="del" data-en="Delete">刪除</button><button class="t" id="clear" data-en="Clear">清空</button><button class="go" id="try" data-en="Test">試跑</button></div>
+  </section>
+</div>
+<button id="centre" data-en="Recentre" hidden>回正</button>
+<div id="tag" hidden></div>
+<div id="shout" role="status"></div>
+
+<section class="sheet" id="result" hidden>
+  <h2 id="verdict"></h2>
+  <div id="prize" hidden></div>
+  <ol id="list"></ol>
+  <div class="row"><button class="go" id="again">再來一場</button><button class="alt" id="replay">重看</button></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="app.js?v=09aea8b0"></script>
+</body>
+</html>
