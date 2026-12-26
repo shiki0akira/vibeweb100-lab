@@ -23,6 +23,7 @@
 .sheet,#board,#where,#cams,#tag,#leave,#centre,#plan,#note,#done{background:linear-gradient(160deg,#19e6ff1f,#0000 38%,#ffae4a14),#060b16a8;border:1px solid #19e6ff66;box-shadow:inset 0 1px 0 #ffffff2e,0 0 22px #19e6ff26,0 16px 40px #000a;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
 .sheet{border-top:2px solid var(--c);border-bottom:2px solid var(--m)}
 *{box-sizing:border-box;min-width:0}
+/* 長按不要選到文字或跳出選單，只有輸入框例外 */html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input{-webkit-user-select:text;user-select:text}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--sky);color:#fff;font:500 16px/1.4 "Chakra Petch","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
 [hidden]{display:none!important}
@@ -49,7 +50,7 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 #prize b{font-size:18px;color:#ffc772}#prize b::before{margin-right:6px}#prize.plain b::before{display:none}#prize.plain b{margin:0 2px}
 #called{font:inherit;font-size:18px;color:#fff;background:#ffffff12;border:0;border-bottom:2px solid #19e6ff80;border-radius:4px 4px 0 0;height:44px;padding:0 12px}
 #called::placeholder{color:#ffffffa6}#called:focus{outline:0;border-color:var(--c);background:#ffffff1f}
-#pad{--low:22px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad{--low:22px}
 #stick{position:fixed;left:26px;bottom:calc(var(--low) + 12px);width:124px;height:52px;border-radius:26px;display:none;align-items:center;justify-content:space-between;padding:0 9px;pointer-events:none;background:#060b1680;box-shadow:inset 0 0 0 2px #19e6ff59;opacity:.8;transition:opacity .2s}
 #stick svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 #stick i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#dffbff,#19e6ff 42%,#0b7fa0);box-shadow:0 0 20px #19e6ff80,0 4px 10px #0009;transform:translateX(calc(var(--x,0)*38px))}
@@ -89,7 +90,8 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 #board span,#list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:inherit}
 #board .me{background:var(--on);box-shadow:inset 0 0 0 1px #19e6ff99}
 #board b{width:14px;font-weight:400;text-align:center}
-#board em{margin-left:auto;font-style:normal;font-size:13px}
+#board s{display:flex;gap:2px;margin-left:auto;text-decoration:none}#board s u{width:4px;height:10px;border-radius:1px;background:#ffffff2e}#board s u.on{background:#ffae4a}#board.pure s{display:none}#board.pure em{margin-left:auto}#board .rush{background:#ffae4a59}
+#board em{margin-left:6px;font-style:normal;font-size:13px}
 #where{position:fixed;right:12px;top:12px;border-radius:6px;padding:8px 14px}
 #leave{position:fixed;right:12px;top:60px;border-radius:6px;padding:0 14px}
 #centre{position:fixed;right:12px;top:116px;border-radius:6px;padding:0 14px;color:#8df4ff}
@@ -133,7 +135,7 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 @media(max-width:620px){
  #picks{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{padding:16px}
  h2{font-size:22px}#list{gap:2px 4px}#list li{padding:6px 8px;gap:6px}
- #board{width:132px;height:218px}#board div{height:26px;font-size:14px;gap:6px;padding:0 6px}#board em{display:none}
+ #board{width:156px;height:218px}#board div{height:26px;font-size:14px;gap:6px;padding:0 6px}#board em{display:none}
  #cams button{padding:0 10px;font-size:15px}
  h1{font-size:26px}#lobby .top{gap:7px}#pad{--low:92px}#keys{bottom:96px}
  #shelf{grid-template-columns:repeat(4,minmax(0,1fr));height:200px}.top .alt{padding:0 10px}
@@ -211,6 +213,6 @@ addEventListener('error', e => {
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="app.js?v=389f31a9"></script>
+<script src="app.js?v=79a0e09c"></script>
 </body>
 </html>

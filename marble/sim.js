@@ -229,7 +229,7 @@
   // 一口氣算完整場
   function race(track, seed, maxT = 150) { const g = play(track, seed, maxT); let r; do r = g.next(); while (!r.done); return r.value; }
   // 逐格算：每格停一次。drive = { me, input: { x: -1~1, dash } } 時，玩家可以輕推自己選的那顆，其他球由電腦駕駛
-  const DASH = 3, NUDGE = 7, RIVAL = 0.25; // RIVAL：對手的平均技術，0 是不操控、1 是高手
+  const DASH = 3, NUDGE = 7, RIVAL = 0.1, PUSH = 0.65; // RIVAL：對手閃障礙的平均技術，0 是不操控、1 是高手。PUSH：對手三次衝刺每次用掉的機率
   // 對手的駕駛：看前面 5 公尺找空檔，遇到加速帶和好的傳送門就靠過去
   function lane(track, s, x) {
     const gate = track.portals.find(q => q.good && q.s > s && q.s - s < 12); if (gate) return gate.x;
@@ -249,7 +249,7 @@
     const spins = track.spinners.map(p => { const f = frameAt(track, p.s); return { ...p, c: f.P, U: f.U, R: f.R, T: f.T }; });
     balls.forEach((b, i) => Object.assign(b, { i, dashes: DASH, dashT: 0 }));
     // 有人操控的比賽，對手也會自己閃和衝刺，每顆技術不同。亂數另外用一組，才不會動到純物理的場次
-    if (drive) { const r = rng(seed ^ 0x5bd1e995), hard = drive.level || RIVAL, len = track.finishS - track.startS; for (const b of balls) if (b.i !== drive.me) b.ai = { x: 0, dash: false, skill: hard * (0.4 + 0.8 * r()), wait: Math.floor(r() * 14), off: 0, plan: [0, 1, 2].filter(() => r() < hard * 1.2).map(k => track.startS + len * (0.06 + 0.3 * k + 0.26 * r())) }; }
+    if (drive) { const r = rng(seed ^ 0x5bd1e995), hard = drive.level || RIVAL, len = track.finishS - track.startS; for (const b of balls) if (b.i !== drive.me) b.ai = { x: 0, dash: false, skill: hard * (0.4 + 0.8 * r()), wait: Math.floor(r() * 14), off: 0, plan: [0, 1, 2].filter(() => r() < (drive.push ?? PUSH)).map(k => track.startS + len * (0.06 + 0.3 * k + 0.26 * r())) }; }
     const helm = b => !drive ? null : b.i === drive.me ? drive.input : b.ai;
     const think = b => {
       const u = b.ai; if (!u || b.done || t < 0.3) return;
