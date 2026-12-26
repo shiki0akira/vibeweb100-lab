@@ -228,8 +228,16 @@
 
   // 一口氣算完整場
   function race(track, seed, maxT = 150) { const g = play(track, seed, maxT); let r; do r = g.next(); while (!r.done); return r.value; }
-  // 逐格算：每格停一次。drive = { me, input: { x: -1~1, dash } } 時，玩家可以輕推自己選的那顆，其他球純靠物理
-  const DASH = 3, NUDGE = 7;
+  // 逐格算：每格停一次。drive = { me, input: { x: -1~1, dash } } 時，玩家可以輕推自己選的那顆，其他球由電腦駕駛
+  const DASH = 3, NUDGE = 7, RIVAL = 0.25; // RIVAL：對手的平均技術，0 是不操控、1 是高手
+  // 對手的駕駛：看前面 5 公尺找空檔，遇到加速帶和好的傳送門就靠過去
+  function lane(track, s, x) {
+    const gate = track.portals.find(q => q.good && q.s > s && q.s - s < 12); if (gate) return gate.x;
+    const pad = track.boosts.find(q => q.s1 > s && q.s0 - s < 16); if (pad) return (pad.x0 + pad.x1) / 2;
+    let best = 0, room = -1; const pins = track.pins.filter(p => p.s > s + 0.5 && p.s < s + 5); if (!pins.length) return 0;
+    for (let q = -3; q <= 3; q += 0.5) { let g = 9; for (const p of pins) g = Math.min(g, Math.abs(p.x - q)); g -= Math.abs(q - x) * 0.15; if (g > room) { room = g; best = q; } }
+    return best;
+  }
   function* play(track, seed, maxT = 150, drive = null, live = {}) {
     const rand = rng(seed), slots = [...Array(COUNT).keys()];
     for (let i = COUNT - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
@@ -240,6 +248,18 @@
     const pins = track.pins.map(p => ({ ...p, c: place(track, p.s, p.x), U: frameAt(track, p.s).U }));
     const spins = track.spinners.map(p => { const f = frameAt(track, p.s); return { ...p, c: f.P, U: f.U, R: f.R, T: f.T }; });
     balls.forEach((b, i) => Object.assign(b, { i, dashes: DASH, dashT: 0 }));
+    // 有人操控的比賽，對手也會自己閃和衝刺，每顆技術不同。亂數另外用一組，才不會動到純物理的場次
+    if (drive) { const r = rng(seed ^ 0x5bd1e995), hard = drive.level || RIVAL, len = track.finishS - track.startS; for (const b of balls) if (b.i !== drive.me) b.ai = { x: 0, dash: false, skill: hard * (0.4 + 0.8 * r()), wait: Math.floor(r() * 14), off: 0, plan: [0, 1, 2].filter(() => r() < hard * 1.2).map(k => track.startS + len * (0.06 + 0.3 * k + 0.26 * r())) }; }
+    const helm = b => !drive ? null : b.i === drive.me ? drive.input : b.ai;
+    const think = b => {
+      const u = b.ai; if (!u || b.done || t < 0.3) return;
+      if (u.plan.length && b.s > u.plan[0]) { u.plan.shift(); u.dash = true; }
+      if (u.wait-- > 0) return; u.wait = Math.round(20 - 14 * u.skill);
+      if (b.bowl) { const dx = b.p[0] - b.bowl.c[0], dz = b.p[2] - b.bowl.c[2]; u.x = (dz * b.v[0] - dx * b.v[2] > 0 ? -1 : 1) * u.skill * 0.6; return; }
+      const g = frameAt(track, b.s), x = (b.p[0] - g.P[0]) * g.R[0] + (b.p[1] - g.P[1]) * g.R[1] + (b.p[2] - g.P[2]) * g.R[2];
+      u.off = (rand2() - 0.5) * 2.4 * (1 - u.skill); u.x = Math.max(-1, Math.min(1, (lane(track, b.s, x) + u.off - x) * 1.1 * u.skill));
+    };
+    const rand2 = rng(seed ^ 0x2545f491);
     const hams = track.hammers.map(p => { const f = frameAt(track, p.s); return { ...p, f, c: f.P.map((v, k) => v + f.U[k] * 5.55) }; });
     const flips = track.flippers.map(p => ({ ...p, f: frameAt(track, p.s), c: place(track, p.s, p.x) }));
     const fx = []; // 機關被撞到的時刻：[秒, 種類, 第幾個]
@@ -278,7 +298,7 @@
         if (gap < 0) hit(bounce(b, n, -gap, 0.35) * 0.7, 0);
         for (let j = 0; j < 3; j++) b.v[j] += (2 / 7) * G * DT * ((j === 1 ? 1 : 0) - n[1] * n[j]);
         const sp = Math.sqrt(dot(b.v, b.v)), drag = 1 - DT * (0.13 + 0.0105 * sp); for (let j = 0; j < 3; j++) b.v[j] *= drag;
-        if (drive && b.i === drive.me && sp > 0.5) { const a = Math.max(-1, Math.min(1, drive.input.x)) * 5 * DT / sp, vx = b.v[0], vz = b.v[2]; b.v[0] -= vz * a; b.v[2] += vx * a; }
+        const u = helm(b); if (u && sp > 0.5) { const a = Math.max(-1, Math.min(1, u.x)) * 5 * DT / sp, vx = b.v[0], vz = b.v[2]; b.v[0] -= vz * a; b.v[2] += vx * a; }
       }
       b.s = Math.max(b.s, q.z0 + (ZONE - 0.3) * Math.max(0, Math.min(1, (RAD - R - r) / (RAD - R - HOLE))));
       b.best = Math.max(b.best, b.s); if (t - b.inT < 16) b.bestT = t;
@@ -286,6 +306,7 @@
     }
 
     while (t < endT) {
+      if (drive && step % every === 0) balls.forEach(think);
       if (step % every === 0) { frames.push(balls.map(b => [b.p[0], b.p[1], b.p[2], b.s])); if (drive) { Object.assign(live, { frames, hits, fx, balls, gateOpen, t }); yield live; } }
       for (const b of balls) {
         b.v[1] -= G * DT;
@@ -312,9 +333,10 @@
           const sp = Math.sqrt(dot(b.v, b.v)), drag = 1 - DT * (0.03 + 0.0105 * sp + (b.done ? 0.25 : 0));
           for (let k = 0; k < 3; k++) b.v[k] *= drag;
         }
-        if (drive && b.i === drive.me && !b.done && t > 0.3) {
-          const u = drive.input, a = Math.max(-1, Math.min(1, u.x)) * (gap < 0.15 ? NUDGE : NUDGE / 3) * DT;
-          if (u.dash && b.dashes > 0 && b.dashT <= 0) { b.dashes--; b.dashT = 0.35; } u.dash = false;
+        const u = helm(b);
+        if (u && !b.done && t > 0.3) {
+          const a = Math.max(-1, Math.min(1, u.x)) * (gap < 0.15 ? NUDGE : NUDGE / 3) * DT;
+          if (u.dash && b.dashes > 0 && b.dashT <= 0) { b.dashes--; b.dashT = 0.35; fx.push([t, 'dash', b.i]); } u.dash = false;
           for (let k = 0; k < 3; k++) b.v[k] += f.R[k] * a;
           if (b.dashT > 0) { b.dashT -= DT; if (dot(b.v, f.T) < 19) for (let k = 0; k < 3; k++) b.v[k] += f.T[k] * 17 * DT; }
         }

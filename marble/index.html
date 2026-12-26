@@ -46,21 +46,22 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 .coin::before,#prize b::before,#shelf small::before{content:"";display:inline-block;flex:none;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d6,#ffb545 45%,#b86a10);vertical-align:-.05em}
 #record{width:max-content;margin:-6px 0 12px;padding:3px 12px;border-radius:4px;font-size:14px;color:#ffe3b8;background:#ffae4a1c;box-shadow:inset 2px 0 0 var(--m)}#record b{font-size:17px;color:#ffc772}
 #prize{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:14px;color:#ffe3b8}
-#prize b{font-size:18px;color:#ffc772}#prize b::before{margin-right:6px}
+#prize b{font-size:18px;color:#ffc772}#prize b::before{margin-right:6px}#prize.plain b::before{display:none}#prize.plain b{margin:0 2px}
 #called{font:inherit;font-size:18px;color:#fff;background:#ffffff12;border:0;border-bottom:2px solid #19e6ff80;border-radius:4px 4px 0 0;height:44px;padding:0 12px}
 #called::placeholder{color:#ffffffa6}#called:focus{outline:0;border-color:var(--c);background:#ffffff1f}
 #pad{--low:22px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#stick{position:fixed;left:26px;bottom:calc(var(--low) + 18px);width:168px;height:72px;border-radius:36px;display:none;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none;background:#060b1680;box-shadow:inset 0 0 0 2px #19e6ff59;opacity:.8;transition:opacity .2s}
-#stick svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-#stick i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#dffbff,#19e6ff 42%,#0b7fa0);box-shadow:0 0 20px #19e6ff80,0 4px 10px #0009;transform:translateX(calc(var(--x,0)*52px))}
+#stick{position:fixed;left:26px;bottom:calc(var(--low) + 12px);width:124px;height:52px;border-radius:26px;display:none;align-items:center;justify-content:space-between;padding:0 9px;pointer-events:none;background:#060b1680;box-shadow:inset 0 0 0 2px #19e6ff59;opacity:.8;transition:opacity .2s}
+#stick svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#stick i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#dffbff,#19e6ff 42%,#0b7fa0);box-shadow:0 0 20px #19e6ff80,0 4px 10px #0009;transform:translateX(calc(var(--x,0)*38px))}
 #stick.held{opacity:1;box-shadow:inset 0 0 0 2px #19e6ff,0 0 26px #19e6ff40}
-#stick.hint i{animation:sway 1.6s ease-in-out infinite}@keyframes sway{0%,100%{transform:translateX(-34px)}50%{transform:translateX(34px)}}
+#stick.hint i{animation:sway 1.6s ease-in-out infinite}@keyframes sway{0%,100%{transform:translateX(-24px)}50%{transform:translateX(24px)}}
 #keys{position:fixed;left:22px;bottom:26px;display:flex;gap:8px}#keys button{width:60px;height:56px;border-radius:8px;font-weight:700;font-size:20px;background:#060b1699;box-shadow:inset 0 0 0 1px #19e6ff80,inset 0 -4px 0 #19e6ff40;touch-action:none}#keys button:active{background:#19e6ff59}
-#dash{position:fixed;right:20px;bottom:var(--low);width:112px;height:112px;border-radius:50%;display:grid;place-items:center;touch-action:none;background:radial-gradient(circle at 36% 26%,#ffd79a,#ff9a2e 48%,#b04a00);box-shadow:0 0 0 5px #060b16b3,0 0 0 8px #ffae4a,0 0 30px #ffae4a66,0 6px 16px #000a;transition:transform .09s,filter .2s}
-#dash svg{width:50px;fill:none;stroke:#1c0d00;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-#dash b{position:absolute;right:-6px;top:-6px;min-width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:#060b16;color:#ffd79a;font-size:22px;font-weight:900;box-shadow:0 0 0 2px #ffae4a}
+#dash{position:fixed;right:20px;bottom:var(--low);width:76px;height:76px;border-radius:50%;display:grid;place-items:center;touch-action:none;background:radial-gradient(circle at 36% 26%,#ffd79a,#ff9a2e 48%,#b04a00);box-shadow:0 0 0 3px #060b16b3,0 0 0 5px #ffae4a,0 0 20px #ffae4a66,0 4px 12px #000a;transition:transform .09s,filter .2s}
+#dash::after{content:'';position:absolute;inset:-14px;border-radius:50%}/* 看起來小，手指碰得到的範圍還是大 */
+#dash svg{width:34px;fill:none;stroke:#1c0d00;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#dash b{position:absolute;right:-6px;top:-6px;min-width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:#060b16;color:#ffd79a;font-size:17px;font-weight:900;box-shadow:0 0 0 2px #ffae4a}
 #dash:active,#dash.go-now{transform:scale(.9);filter:brightness(1.35)}#dash.out{filter:grayscale(1) brightness(.5);box-shadow:0 0 0 5px #060b16b3}
-@media(pointer:coarse){#stick{display:flex}#keys{display:none}}@media(prefers-reduced-motion:reduce){#stick.hint i{animation:none}}
+/* 手機不做背景模糊，每一格都重算很吃力 */@media(pointer:coarse){#stick{display:flex}#keys{display:none}.sheet,#board,#where,#cams,#tag,#leave,#centre,#plan,#note,#done{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,#19e6ff1f,#0000 38%,#ffae4a14),#060b16d9}}@media(prefers-reduced-motion:reduce){#stick.hint i{animation:none}}
 #tabs{display:flex;gap:4px;margin:12px 0 8px}
 #tabs button{flex:1;border-radius:4px;background:#ffffff12}
 #tabs [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
@@ -82,7 +83,7 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 #home{position:fixed;left:12px;top:12px;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:6px;color:#fff;text-decoration:none;background:#060b16a8;box-shadow:inset 0 0 0 1px #19e6ff66}
 #home:has(~ #lobby[hidden]){display:none}
 #home:focus-visible{outline:3px solid #fff}
-#share{display:block;width:100%;margin-top:8px}
+#share,#tell{display:block;width:100%;margin-top:8px}
 #board{position:fixed;left:12px;top:12px;width:148px;height:266px;border-radius:6px}
 #board div{position:absolute;left:4px;right:4px;top:4px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:3px;transition:transform .3s}
 #board span,#list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:inherit}
@@ -106,6 +107,8 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 #tracks{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;scrollbar-width:none}
 #tracks button{flex:none;padding:0 14px;border-radius:4px;background:#ffffff12;white-space:nowrap}
 #tracks [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
+#tracks u{display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:var(--m);vertical-align:.1em}/* 今天還沒猜 */
+#picks.locked button{cursor:default}#picks.locked [aria-pressed=false]{opacity:.45}
 #plan{position:fixed;left:12px;top:12px;border-radius:6px;padding:8px 14px;line-height:1.35;max-width:calc(100% - 130px)}
 #plan b{display:block;font-size:18px;font-weight:900}#facts{font-size:14px}
 #done{position:fixed;right:12px;top:12px;border-radius:6px;padding:0 20px;color:#8df4ff}
@@ -204,9 +207,10 @@ addEventListener('error', e => {
   <div id="prize" hidden></div>
   <ol id="list"></ol>
   <div class="row"><button class="go" id="again">再來一場</button><button class="alt" id="replay">重看</button></div>
+  <button class="alt" id="tell" hidden>找朋友猜今天這場</button>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="app.js?v=0342700b"></script>
+<script src="app.js?v=389f31a9"></script>
 </body>
 </html>
