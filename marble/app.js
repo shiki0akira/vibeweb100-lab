@@ -449,14 +449,14 @@
 // 8 顆球的塗鴉：噴漆底、半調網點、滴流，正面一個圖案、背面一個塗鴉字
 // 固定的八位選手；BALLS 是這場實際上場的八顆，其中一顆會換成玩家自己的球
 const ROSTER = [
-  { name: '番茄', color: '#f0281c', pop: '#ffc21a', dark: '#7d0716', word: 'BOOM', icon: 'flame' },
-  { name: '橘子', color: '#ff7a0f', pop: '#fff04a', dark: '#a12a00', word: 'ZAP!', icon: 'bolt' },
-  { name: '檸檬', color: '#ffe01a', pop: '#ff3fa4', dark: '#e08a00', word: 'LOL', icon: 'smile' },
-  { name: '青梅', color: '#2fc53a', pop: '#d6ff3a', dark: '#0a5a2a', word: 'SLIME', icon: 'slime' },
-  { name: '蘇打', color: '#19cfe6', pop: '#ffffff', dark: '#0a6f9c', word: 'POP', icon: 'wave' },
-  { name: '藍莓', color: '#2a4bf0', pop: '#6ff0ff', dark: '#0d1470', word: 'STAR', icon: 'star' },
-  { name: '葡萄', color: '#a532e6', pop: '#ffd83a', dark: '#4a0d80', word: 'KING', icon: 'crown' },
-  { name: '椰子', color: '#f4f1ea', pop: '#ff2b6a', dark: '#b8b2a6', word: 'YO!', icon: 'skull' },
+  { name: '烈焰', color: '#f0281c', pop: '#ffc21a', dark: '#7d0716', word: 'BOOM', icon: 'flame' },
+  { name: '狂電', color: '#ff7a0f', pop: '#fff04a', dark: '#a12a00', word: 'ZAP!', icon: 'bolt' },
+  { name: '瘋仔', color: '#ffe01a', pop: '#ff3fa4', dark: '#e08a00', word: 'LOL', icon: 'smile' },
+  { name: '黏怪', color: '#2fc53a', pop: '#d6ff3a', dark: '#0a5a2a', word: 'SLIME', icon: 'slime' },
+  { name: '巨浪', color: '#19cfe6', pop: '#ffffff', dark: '#0a6f9c', word: 'POP', icon: 'wave' },
+  { name: '星爆', color: '#2a4bf0', pop: '#6ff0ff', dark: '#0d1470', word: 'STAR', icon: 'star' },
+  { name: '霸王', color: '#a532e6', pop: '#ffd83a', dark: '#4a0d80', word: 'KING', icon: 'crown' },
+  { name: '骷髏', color: '#f4f1ea', pop: '#ff2b6a', dark: '#b8b2a6', word: 'YO!', icon: 'skull' },
 ];
 const BALLS = ROSTER.slice();
 
@@ -596,7 +596,7 @@ const say = (zh, en) => (LANG === 'zh' ? zh : en);
 const PART = {}, applyLang = (() => {
   const parts = { start: ['起跑坡', 'Start ramp'], straight: ['直線', 'Straight'], pins: ['釘板區', 'Peg forest'], curve: ['彎道', 'Curve'], helix: ['大螺旋', 'Spiral'], boost: ['加速帶', 'Boost'], jump: ['跳台', 'Jump'], steep: ['陡坡', 'Steep drop'], funnel: ['窄道', 'Squeeze'], spinner: ['轉盤', 'Spinners'], gate: ['集合閘門', 'Gate'], fork: ['岔路', 'Split'], finish: ['最後衝刺', 'Final sprint'], runout: ['終點', 'Finish'], bowl: ['大漏斗', 'The Bowl'], tramp: ['彈跳床', 'Trampolines'], bumper: ['碰碰柱', 'Bumpers'], hammer: ['擺錘', 'Wrecking balls'], piston: ['活塞', 'Pistons'], flipper: ['撥片', 'Flippers'], wind: ['風洞', 'Wind tunnel'], portal: ['傳送門', 'Portals'], stairs: ['階梯', 'Stairs'], lift: ['升降帶', 'Conveyor'] };
   const kit = { s: 'Straight', d: 'Steep', l: 'Left', r: 'Right', L: 'U-turn L', R: 'U-turn R', q: 'Spiral L', e: 'Spiral R', j: 'Jump', b: 'Boost', p: 'Pegs', w: 'Spinner', o: 'Bowl', t: 'Tramp', u: 'Bumpers', h: 'Wrecker', a: 'Pistons', v: 'Flippers', n: 'Wind', m: 'Portal', z: 'Stairs', c: 'Conveyor', f: 'Squeeze', k: 'Split', g: 'Gate' };
-  const roster = ['Tomato', 'Orange', 'Lemon', 'Slime', 'Soda', 'Blueberry', 'Grape', 'Coconut'];
+  const roster = ['Blaze', 'Volt', 'Loco', 'Slime', 'Riptide', 'Nova', 'King', 'Bones'];
   const skins = { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', sky: 'Sky', blue: 'Blue', purple: 'Purple', white: 'White', black: 'Black', pink: 'Pink', mint: 'Mint', gold: 'Gold', wine: 'Wine', navy: 'Navy', lime: 'Lime', lilac: 'Lilac', plain: 'Plain', stripe: 'Stripes', dot: 'Dots', half: 'Two-tone', check: 'Checks', swirl: 'Swirl', star: 'Stars', splash: 'Splash', glass: 'Glass', matte: '3D print', jelly: 'Jelly', metal: 'Metal', neon: 'Glow', none: 'None', flame: 'Flame', smile: 'Goofy', wave: 'Wave', bolt: 'Bolt', slime: 'Slime', skull: 'Skull', crown: 'Crown' };
   const all = [...Marble.KIT.map(k => [k, kit[k.id]]), ...ROSTER.map((b, i) => [b, roster[i]]), ...Object.entries(SKINS).flatMap(([k, l]) => l.map(x => [x, k === 'tag' && x.id === 'star' ? 'Cool star' : skins[x.id]]))].map(([o, en]) => [o, o.name, en]);
   return lang => {
