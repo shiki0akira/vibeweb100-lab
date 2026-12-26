@@ -1360,6 +1360,28 @@ function makeEditor(host) {
   const buzz = ms => { try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(ms); } catch {} };
   const steerTo = x => { if (live) live.want = x; }, dash = () => { if (live && state === 'race' && T > 0.4) { const b = race.balls[pick]; if (b.dashes && b.dashT <= 0) { live.input.dash = true; whoosh(); buzz(25); } } };
 
+  /* 新手引導：第一場競技邊玩邊教。先教左右、再教衝刺，等你動手時放慢；等太久就恢復速度，不會卡住 */
+  const TAUGHT = 'marble-taught', fingers = matchMedia('(pointer: coarse)').matches; let lesson = null; // { step：0 左右、1 衝刺、2 收尾, t：這步過了幾秒, held：推了多久, rest：下一步前的空檔 }
+  const newbie = () => { try { return !localStorage.getItem(TAUGHT) && !stats.race.n; } catch { return false; } };
+  function teach(step) {
+    lesson = step === null ? null : { step, t: 0, held: 0, rest: step === 1 ? 0.9 : 0 }; $('pad').classList.remove('t0', 't1'); $('coach').hidden = true;
+  }
+  function taught(how) { try { localStorage.setItem(TAUGHT, '1'); } catch {} log('tutorial', { how }); teach(null); }
+  function coach(dt) { // 回傳這一格的播放速度
+    if (!lesson) return 1; const l = lesson, b = race.balls?.[pick]; if (!live || !b || T >= race.times[pick]) { taught('finish'); return 1; }
+    if (T < 0.9) return 1; if (l.rest > 0) { l.rest -= dt; return 1; }
+    if ($('coach').hidden) {
+      const left = b.dashes; $('pad').classList.toggle('t0', l.step === 0); $('pad').classList.toggle('t1', l.step === 1); $('coach').hidden = false; $('shout').textContent = ''; $('skip').hidden = l.step === 2;
+      $('coach').firstElementChild.textContent = l.step === 0 ? (fingers ? say('按住左下角，左右滑', 'Hold bottom left, slide to steer') : say('按 ← → 或 A D 移動', 'Press ← → or A D to steer')) : l.step === 1 ? (fingers ? say('點右下角衝刺', 'Tap bottom right to dash') : say('按空白鍵衝刺', 'Press Space to dash')) : say('就是這樣，搶第一！', 'Nice. Now win it!');
+      $('coach').children[1].textContent = l.step === 0 ? say('閃開障礙，球才不會慢下來', 'Dodge obstacles to keep your speed') : l.step === 1 ? say('一場只有三次，直線最好用', 'Only three per race. Best on straights') : left ? say(`還有 ${left} 次衝刺`, `${left} ${left > 1 ? 'dashes' : 'dash'} left`) : say('衝刺用完了，靠走位', 'No dashes left. Steer well');
+    }
+    l.t += dt; if (l.step === 0 && live.want) l.held += dt;
+    if (l.step === 0 && (l.held > 0.45 || l.t > 11)) { log('tutorial_step', { step: 'steer', done: l.held > 0.45 }); teach(b.dashes < M.DASH ? 2 : 1); return 1; }
+    if (l.step === 1 && (b.dashes < M.DASH || l.t > 11)) { const did = b.dashes < M.DASH; log('tutorial_step', { step: 'dash', done: did }); if (did) teach(2); else taught('timeout'); return 1; }
+    if (l.step === 2) { if (l.t > 2.4) taught('done'); return 1; }
+    return l.t < 7 ? 0.3 : 1;
+  }
+
   /* 比賽：先算完整場，再播放紀錄 */
   function newRace() {
     live = null;
@@ -1419,7 +1441,7 @@ function makeEditor(host) {
   function rewind() { T = 0; dashed.fill(-9); hitI = fxI = 0; $('pad').hidden = true; snap = true; race.said = 0; world.marbles.forEach((m, i) => m.position.set(...race.frames[0][i].slice(0, 3))); }
   const PLAIN = ['start', 'straight', 'curve', 'steep', 'finish', 'runout', 'gate', 'helix', 'boost', 'funnel'], traps = () => [...new Set(track.parts.map(p => p.kind))].filter(k => !PLAIN.includes(k)).slice(0, 3).map(k => LANG === 'en' ? PART[k].toLowerCase().replace(/^the /, 'a giant ') : PART[k]);
   function toLobby() {
-    state = 'lobby'; tour = test = false; rewind(); drawTracks(); $('tour').textContent = say('看賽道', 'View track'); $('tour').setAttribute('aria-pressed', false);
+    state = 'lobby'; tour = test = false; teach(null); rewind(); drawTracks(); $('tour').textContent = say('看賽道', 'View track'); $('tour').setAttribute('aria-pressed', false);
     $('home').hidden = !window.lab; $('lobby').hidden = false; $('hud').hidden = $('result').hidden = $('edit').hidden = true; $('shout').textContent = '';
     const locked = guessed(), done = locked && daily.seen; $('start').textContent = done ? say('再看一次', 'Watch again') : locked ? say('看比賽', 'Watch the race') : isDaily() || fixed() ? say('就猜這顆', 'Lock it in') : say('開始比賽', 'Start race'); $('picks').classList.toggle('locked', locked);
     $('score').textContent = isDaily() ? dailyLine(locked, done) : fixed() ? say('拿到連結的人看的都是同一場。先選一顆猜它會贏，再跟朋友比誰猜對。這場不給金幣。', 'Everyone with this link sees the same race. Pick your winner, then compare with friends. No coins in this one.')
@@ -1481,7 +1503,7 @@ function makeEditor(host) {
       daily = Daily.guess(daily, shared.day, pick, race.order[0] === pick); saveDaily();
     }
     if (!isReplay && mode === 'guess' && !fixed()) { const n = put(); race.bet = { stake: n, prize: prizeOf(pick), odds: oddsOf(pick) }; mine.stake(n); log('guess', { stake: n, odds: race.bet.odds }); }
-    wake(); const driving = !isReplay && !test && mode === 'race'; if (driving) liveRace(); rewind(); world.mark(-1); state = 'race'; race.counted = isReplay || fixed(); recentre();
+    wake(); const driving = !isReplay && !test && mode === 'race'; if (driving) liveRace(); rewind(); teach(driving && newbie() ? 0 : null); world.mark(-1); state = 'race'; race.counted = isReplay || fixed(); recentre();
     $('lobby').hidden = $('result').hidden = $('edit').hidden = true; $('hud').hidden = false; $('leave').textContent = test ? say('回去改', 'Back to edit') : say('離開', 'Leave'); setCam(calm && !driving ? 'all' : 'mine'); document.querySelector('[data-cam=mine]').textContent = mode === 'guess' ? say('我猜的', 'My pick') : say('我的球', 'My ball'); $('pad').hidden = !driving; $('board').classList.toggle('pure', !driving);
     log(isReplay ? 'replay' : 'race_start', { track: which === -1 ? 'official' : which === -3 ? 'daily' : which === -2 ? 'shared' : which === -4 ? 'random' : 'custom', test, mode }); shout(say('出發！', 'GO!'), 1200); board(true);
   }
@@ -1663,8 +1685,8 @@ function makeEditor(host) {
     if (state === 'race') {
       // 冠軍和你的球都到了，剩下的快轉
       const tail = T > Math.max(race.winT, race.times[pick]) + 1.8;
-      if (live) drive(dt);
-      T = Math.min(race.duration, T + dt * (tail ? Math.max(3, speed) : speed));
+      if (live) drive(dt); const pace = coach(dt);
+      T = Math.min(race.duration, T + dt * (tail ? Math.max(3, speed) : pace < 1 ? pace : speed));
       let n = 0; while (hitI < race.hits.length && race.hits[hitI][0] <= T) { const h = race.hits[hitI++]; if (n++ < 3) tick(h[1], h[2]); }
       while (fxI < race.fx.length && race.fx[fxI][0] <= T) { const [at, kind, i] = race.fx[fxI++]; if (kind === 'dash') { dashed[i] = at; if (i !== pick && Math.abs(sOf(i) - sOf(pick)) < 14) whoosh(0.22); } else world.kick(kind, i, at); }
       const place = race.order.indexOf(pick);
@@ -1694,7 +1716,7 @@ function makeEditor(host) {
     $('board').innerHTML = BALLS.map((b, i) => `<div><b></b>${dots(i)}<span>${b.name}</span><s><u></u><u></u><u></u></s><em></em></div>`).join('');
     [...$('picks').children].forEach(b => (b.onclick = () => { if (guessed()) return; pick = +b.dataset.i; drawPicks(); }));
   }
-  $('start').onclick = () => start(false);
+  $('start').onclick = () => start(false); $('skip').onclick = () => taught('skip');
   $('again').onclick = () => { if (test) edit(which); else if (fixed()) playFree(); else if (which === -4) choose(-4); else { newRace(); toLobby(); } };
   $('replay').onclick = () => (test ? tryOut() : start(true));
   $('leave').onclick = () => { if (test) return edit(which); if (mode === 'guess' && !fixed() && !race.counted) newRace(); toLobby(); }; // 猜球看到一半離開就換一場，不能看完再改猜

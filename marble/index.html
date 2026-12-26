@@ -62,7 +62,10 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 #dash svg{width:34px;fill:none;stroke:#1c0d00;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 #dash b{position:absolute;right:-6px;top:-6px;min-width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:#060b16;color:#ffd79a;font-size:17px;font-weight:900;box-shadow:0 0 0 2px #ffae4a}
 #dash:active,#dash.go-now{transform:scale(.9);filter:brightness(1.35)}#dash.out{filter:grayscale(1) brightness(.5);box-shadow:0 0 0 5px #060b16b3}
-/* 手機不做背景模糊，每一格都重算很吃力 */@media(pointer:coarse){#stick{display:flex}#keys{display:none}.sheet,#board,#where,#cams,#tag,#leave,#centre,#plan,#note,#done{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,#19e6ff1f,#0000 38%,#ffae4a14),#060b16d9}}@media(prefers-reduced-motion:reduce){#stick.hint i{animation:none}}
+#coach{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;width:max-content;max-width:calc(100% - 24px);padding:12px 20px 6px;border-radius:6px;text-align:center;color:#fff;background:#060b16e0;box-shadow:inset 0 0 0 1px #19e6ff80,inset 0 3px 0 #19e6ff;pointer-events:none}#coach[hidden]{display:none}
+#coach b{font-size:24px;line-height:1.25}#coach span{font-size:16px;color:#ffffffd9}#coach #skip{pointer-events:auto;min-height:44px;padding:0 20px;background:none;color:#8df4ff;font-size:15px}#coach #skip[hidden]{display:block;visibility:hidden;min-height:6px;height:6px}
+.t0 #stick,.t0 #keys button{opacity:1;animation:call 1s ease-in-out infinite}.t1 #dash{animation:call 1s ease-in-out infinite}@keyframes call{50%{box-shadow:0 0 0 4px #fff,0 0 0 12px #19e6ff80,0 0 34px #19e6ff}}
+/* 手機不做背景模糊，每一格都重算很吃力 */@media(pointer:coarse){#stick{display:flex}#keys{display:none}.sheet,#board,#where,#cams,#tag,#leave,#centre,#plan,#note,#done{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,#19e6ff1f,#0000 38%,#ffae4a14),#060b16d9}}@media(prefers-reduced-motion:reduce){#stick.hint i{animation:none}.t0 #stick,.t0 #keys button,.t1 #dash{animation:none;box-shadow:0 0 0 4px #fff,0 0 0 10px #19e6ff80}}
 #tabs{display:flex;gap:4px;margin:12px 0 8px}
 #tabs button{flex:1;border-radius:4px;background:#ffffff12}
 #tabs [aria-pressed=true]{background:var(--on);color:#8df4ff;box-shadow:inset 0 -2px 0 var(--c)}
@@ -143,7 +146,7 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
 #tools .t:disabled{opacity:.35;cursor:default}
 #tools .go{min-height:48px;font-size:18px;padding:0 10px}
 @media(max-width:620px){
- #picks{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{padding:16px}
+ #picks{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{padding:16px}#coach{bottom:188px;padding:10px 16px 2px}#coach b{font-size:22px}
  h2{font-size:22px}#list{gap:2px 4px}#list li{padding:6px 8px;gap:6px}
  #board{width:156px;height:218px}#board div{height:26px;font-size:14px;gap:6px;padding:0 6px}#board em{display:none}
  #cams button{padding:0 10px;font-size:15px}
@@ -152,8 +155,8 @@ i{display:block;flex:none;width:22px;height:22px;border-radius:50%;background:ra
  #lobby .alt{padding:0 10px}#lobby .go{font-size:18px;padding:0 8px}
 }
 @media(max-height:680px) and (max-width:620px),(max-height:560px){#lobby.bet #score,#lobby.bet #share{display:none}}
-@media(max-height:680px) and (max-width:620px){#picks button{padding:6px 0 4px;gap:4px}#picks i{width:42px;height:42px}}
-@media(max-height:560px){#lobby{padding:12px 16px}#lobby h1{font-size:26px}#modes{margin-top:6px}#modes button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}#tracks{margin-top:6px}#lobby p{margin:4px 0 8px;font-size:15px;line-height:1.3}#picks{margin-bottom:8px}#picks button{padding:4px 0;gap:3px}#picks i{width:40px;height:40px}#ride{margin-bottom:8px;padding:4px 10px}#share{flex:none}#lobby .go{min-height:46px}#picks{grid-template-columns:repeat(8,minmax(0,1fr))}#board{display:none}}
+@media(max-height:680px) and (max-width:620px){#coach{bottom:178px;padding:6px 14px 0}#coach b{font-size:20px}#coach span{display:none}#coach #skip{min-height:40px}#picks button{padding:6px 0 4px;gap:4px}#picks i{width:42px;height:42px}}
+@media(max-height:560px){#coach{top:8px;bottom:auto;padding:8px 18px 0}#coach #skip{min-height:36px}#lobby{padding:12px 16px}#lobby h1{font-size:26px}#modes{margin-top:6px}#modes button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}#tracks{margin-top:6px}#lobby p{margin:4px 0 8px;font-size:15px;line-height:1.3}#picks{margin-bottom:8px}#picks button{padding:4px 0;gap:3px}#picks i{width:40px;height:40px}#ride{margin-bottom:8px;padding:4px 10px}#share{flex:none}#lobby .go{min-height:46px}#picks{grid-template-columns:repeat(8,minmax(0,1fr))}#board{display:none}}
 @media(prefers-reduced-motion:reduce){#board div{transition:none}}
 </style>
 </head>
@@ -214,6 +217,7 @@ addEventListener('error', e => {
     <div id="tools"><button class="t" id="undo" data-en="Undo">復原</button><button class="t" id="redo" data-en="Redo">重做</button><button class="t" id="del" data-en="Delete">刪除</button><button class="t" id="clear" data-en="Clear">清空</button><button class="go" id="try" data-en="Test">試跑</button></div>
   </section>
 </div>
+<div id="coach" role="status" hidden><b></b><span></span><button id="skip" data-en="Skip">跳過</button></div>
 <button id="centre" data-en="Recentre" hidden>回正</button>
 <div id="tag" hidden></div>
 <div id="shout" role="status"></div>
@@ -227,6 +231,6 @@ addEventListener('error', e => {
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="app.js?v=4d65eb8a"></script>
+<script src="app.js?v=f8d3241e"></script>
 </body>
 </html>
