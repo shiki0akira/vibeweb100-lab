@@ -621,6 +621,10 @@ function makeMine() {
   } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  function pay(sum, parts) {
+    if (me.day !== today()) { me.day = today(); sum += 50; parts.push(say('今天第一場 50', 'first race today 50')); }
+    me.coins += sum; save(); return { sum, text: parts.join(say('，', ', ')) };
+  }
   return {
     me, save, owned: (k, id) => free.includes(k + ':' + id) || me.own.includes(k + ':' + id),
     title: () => me.name || say('我的球', 'My ball'),
@@ -632,9 +636,10 @@ function makeMine() {
       const full = Math.min(1, sec / 45), parts = []; let sum = Math.max(1, Math.round(PAY[place - 1] * full)); parts.push(say(`第 ${place} 名 ${sum}`, `${ordinal(place)} place ${sum}`));
       me.streak = place === 1 ? me.streak + 1 : 0;
       if (me.streak > 1) { const x = Math.round(Math.min(50, (me.streak - 1) * 10) * full); if (x) { sum += x; parts.push(say(`連勝 ${me.streak} 場 ${x}`, `${me.streak} in a row ${x}`)); } }
-      if (me.day !== today()) { me.day = today(); sum += 50; parts.push(say('今天第一場 50', 'first race today 50')); }
-      me.coins += sum; save(); return { sum, text: parts.join(say('，', ', ')) };
+      return pay(sum, parts);
     },
+    // 猜球：猜中才有一筆，沒猜中給一點點。不用付金幣，也不會扣
+    called(hit, sec) { const sum = Math.max(1, Math.round((hit ? 60 : 5) * Math.min(1, sec / 45))); return pay(sum, [hit ? say(`猜中 ${sum}`, `right call ${sum}`) : say(`看完比賽 ${sum}`, `for watching ${sum}`)]); },
   };
 }
 
@@ -1259,6 +1264,8 @@ function makeEditor(host) {
   let track = M.buildTrack(), which = -1, test = false, editor, mine = makeMine(), seat = -1, trying = null, tab = 'color', live = null; // which：-1 官方賽道，0–2 我的賽道，-2 連結來的賽道，-3 每日同一場，-4 隨機賽道
   let shared = null; // 連結來的比賽 { code, seed, free, day }：day 只有每日同一場才有；大家看同一場，不能操控；free 是看完後留在同一條賽道自己玩
   const fixed = () => !!shared && !shared.free;
+  // 兩種玩法：race 競技（只用自己的球，可以操控），guess 猜球（原本的八顆任選，只看不操控）
+  let mode = 'race'; try { if (localStorage.getItem('marble-mode') === 'guess') mode = 'guess'; } catch {}
   let daily = Daily.read((() => { try { return JSON.parse(localStorage.getItem('marble-daily')); } catch { return null; } })());
   const today = () => Daily.dayOf(Date.now()), isDaily = () => fixed() && shared.day !== undefined, guessed = () => isDaily() && daily.day === shared.day;
   // 隨機賽道：從試跑過的名單抽，最近跑過的先不出現
@@ -1272,8 +1279,9 @@ function makeEditor(host) {
   const camera = new THREE.PerspectiveCamera(52, 1, 0.3, 900);
   let world, race, state = 'lobby', pick = 0, cam = 'mine', T = 0, speed = 1, hitI = 0, fxI = 0, tour = false, sound = true;
   const WARM = new THREE.Color(0xffb266);
-  let tilt = 0.65, baseFov = 54, yaw = 0, snap = true, stats = { n: 0, win: 0 };
-  try { stats = JSON.parse(localStorage.getItem('marble-stats')) || stats; } catch {}
+  let tilt = 0.65, baseFov = 54, yaw = 0, snap = true;
+  const SAVE = { race: 'marble-stats', guess: 'marble-calls' }, stats = {}; // 兩種玩法的戰績分開記
+  for (const k in SAVE) { stats[k] = { n: 0, win: 0 }; try { const s = JSON.parse(localStorage.getItem(SAVE[k])); if (s && s.n >= 0 && s.win >= 0) stats[k] = { n: +s.n, win: +s.win }; } catch {} }
 
   const V = a => new THREE.Vector3(...a), look = new THREE.Vector3(), eye = new THREE.Vector3(), tmp = new THREE.Vector3(), axis = new THREE.Vector3(), quat = new THREE.Quaternion();
   const dots = i => `<i style="--c:url(${badges[i]})"></i>`;
@@ -1349,13 +1357,13 @@ function makeEditor(host) {
   function remember(n) { which = n; if (shared) { shared = null; setHash(''); dress(); } try { localStorage.setItem('marble-which', n); } catch {} }
   /* 分享：連結裡只有賽道代碼和場次，打開的人各自重算，結果一樣 */
   function join(link) {
-    shared = { ...link, free: false }; which = isDaily() ? -3 : -2; $('garage').hidden = true; recentre(); snap = true; setHash(isDaily() ? '#daily' : M.toLink(link.code, link.seed));
+    mode = 'guess'; shared = { ...link, free: false }; which = isDaily() ? -3 : -2; $('garage').hidden = true; recentre(); snap = true; setHash(isDaily() ? '#daily' : M.toLink(link.code, link.seed));
     dress(); if (guessed()) pick = daily.pick; useTrack(M.buildTrack(link.code ? M.expand(link.code) : undefined)); newRace(); toLobby();
   }
   const joinDaily = () => join(Daily.raceOf(today()));
   // 網址帶來的比賽：每日同一場，或朋友分享的那一場
   function follow(hash) { if (hash === '#daily') { joinDaily(); return true; } const link = M.fromLink(hash); if (link) join(link); return !!link; }
-  function playFree() { shared = { code: shared.code, seed: shared.seed, free: true }; which = -2; setHash(''); dress(); newRace(); toLobby(); }
+  function playFree() { mode = 'race'; shared = { code: shared.code, seed: shared.seed, free: true }; which = -2; setHash(''); dress(); newRace(); toLobby(); }
   const say3 = () => !guessed() || !daily.seen ? say('今天的彈珠賽跑，全世界看同一場。你猜哪顆會贏？', 'Today\'s marble race is the same for everyone. Which one wins?') : daily.hit ? say('今天的彈珠賽跑我猜中了！換你猜。', 'I called today\'s marble race! Can you?') : say('今天的彈珠賽跑我沒猜中，換你試試。', 'Today\'s marble race fooled me. Can you call it?'); // 不說是哪顆贏
   async function share(e) {
     const btn = e.currentTarget, at = state;
@@ -1367,13 +1375,21 @@ function makeEditor(host) {
     if (!fixed()) join(link);
     try { const done = await sent; if (done && (state === at || state === 'lobby')) btn.textContent = done; } catch (e) { if (e.name !== 'AbortError') prompt(say('複製這個連結傳給朋友', 'Copy this link and send it to a friend'), url); }
   }
+  const usual = () => { let n = -4; try { n = +(localStorage.getItem('marble-which') ?? -4); } catch {} return n >= 0 ? n : -4; }; // 沒在用自製賽道的人，每次打開都抽一條新的
+  // 換玩法：猜球先看今天那場，猜過了就用目前的賽道；競技不跑別人固定好的場次
+  function play(m) {
+    mode = m; try { localStorage.setItem('marble-mode', m); } catch {} log('pick_mode', { mode });
+    if (m === 'guess' && daily.day !== today()) return joinDaily();
+    if (fixed()) return choose(usual());
+    dress(); newRace(); toLobby();
+  }
   function choose(n) {
     if (n === -3) return joinDaily();
     remember(n === -4 || n >= 0 && editor.slots()[n] ? n : -1);
     useTrack(M.buildTrack(which === -4 ? M.expand(draw()) : which < 0 ? undefined : M.expand(editor.slots()[which]))); newRace(); toLobby();
   }
   function edit(n) {
-    if (state !== 'race') log('build_track'); state = 'edit'; test = false; remember(n); recentre(); snap = true;
+    if (state !== 'race') log('build_track'); mode = 'race'; state = 'edit'; test = false; remember(n); recentre(); snap = true;
     $('lobby').hidden = $('hud').hidden = $('result').hidden = true; $('edit').hidden = false; $('shout').textContent = '';
     editor.open(n);
   }
@@ -1381,19 +1397,22 @@ function makeEditor(host) {
   function tryOut() { newRace(); test = true; start(true); setCam('lead'); }
   function drawTracks() {
     const free = freeSlot(), b = (n, name) => `<button data-track="${n}" aria-pressed="${n === which}">${name}</button>`;
-    $('tracks').innerHTML = b(-3, say('每日同一場', 'Daily race') + (daily.day === today() ? '' : '<u></u>')) + (shared && !isDaily() ? b(-2, fixed() ? say('同場競猜', 'Shared race') : say('分享的賽道', 'Shared track')) : '') + b(-4, say('隨機賽道', 'Random') + ' ↻') + b(-1, say('霓虹夜城', 'Neon City')) + editor.slots().map((s, i) => (s ? b(i, say(`我的賽道 ${i + 1}`, `My track ${i + 1}`)) : '')).join('') + (free >= 0 && which >= 0 ? `<button id="fresh">＋ ${say('新賽道', 'New track')}</button>` : '');
+    document.querySelectorAll('[data-mode]').forEach(q => q.setAttribute('aria-pressed', q.dataset.mode === mode)); $('modes').querySelector('u').hidden = daily.day === today();
+    $('tracks').innerHTML = (mode === 'race' ? '' : b(-3, say('每日同一場', 'Daily race') + (daily.day === today() ? '' : '<u></u>'))) + (shared && !isDaily() ? b(-2, fixed() ? say('同場競猜', 'Shared race') : say('分享的賽道', 'Shared track')) : '') + b(-4, say('隨機賽道', 'Random') + ' ↻') + b(-1, say('霓虹夜城', 'Neon City')) + editor.slots().map((s, i) => (s ? b(i, say(`我的賽道 ${i + 1}`, `My track ${i + 1}`)) : '')).join('') + (mode === 'race' && free >= 0 && which >= 0 ? `<button id="fresh">＋ ${say('新賽道', 'New track')}</button>` : '');
     $('build').textContent = which >= 0 ? say('修改賽道', 'Edit track') : say('搭軌道', 'Build');
-    $('dress').hidden = fixed(); $('share').hidden = !!window.PORTAL; $('share').textContent = isDaily() ? say('找朋友猜今天這場', 'Challenge a friend to today\'s race') : fixed() ? say('再傳一次連結', 'Send the link again') : say('找朋友猜同一場', 'Share a race with a friend');
+    $('build').hidden = $('ride').hidden = mode !== 'race'; $('picks').hidden = mode === 'race'; $('share').hidden = !!window.PORTAL || mode === 'race'; $('share').textContent = isDaily() ? say('找朋友猜今天這場', 'Challenge a friend to today\'s race') : fixed() ? say('再傳一次連結', 'Send the link again') : say('找朋友猜同一場', 'Share a race with a friend');
   }
   function rewind() { T = 0; dashed.fill(-9); hitI = fxI = 0; $('pad').hidden = true; snap = true; race.said = 0; world.marbles.forEach((m, i) => m.position.set(...race.frames[0][i].slice(0, 3))); }
   const PLAIN = ['start', 'straight', 'curve', 'steep', 'finish', 'runout', 'gate', 'helix', 'boost', 'funnel'], traps = () => [...new Set(track.parts.map(p => p.kind))].filter(k => !PLAIN.includes(k)).slice(0, 3).map(k => LANG === 'en' ? PART[k].toLowerCase().replace(/^the /, 'a giant ') : PART[k]);
   function toLobby() {
     state = 'lobby'; tour = test = false; rewind(); drawTracks(); $('tour').textContent = say('看賽道', 'View track'); $('tour').setAttribute('aria-pressed', false);
     $('home').hidden = !window.lab; $('lobby').hidden = false; $('hud').hidden = $('result').hidden = $('edit').hidden = true; $('shout').textContent = '';
-    const locked = guessed(), done = locked && daily.seen; $('start').textContent = done ? say('再看一次', 'Watch again') : locked ? say('看比賽', 'Watch the race') : say('開始比賽', 'Start race'); $('picks').classList.toggle('locked', locked);
-    $('score').textContent = isDaily() ? dailyLine(locked, done) : fixed() ? say('拿到連結的人看的都是同一場。先選一顆猜它會贏，再跟朋友比誰猜對。這場不能操控，也不給金幣。', 'Everyone with this link sees the same race. Pick your winner, then compare with friends. No steering or coins in this one.') : which === -4 ? say(`這條有${traps().join('、')}。左右輕推，每顆球都有三次衝刺。每場換一條，按 ↻ 可以重抽。`, `This one has ${traps().join(', ')}. Nudge left and right. Every marble gets three dashes. New track each race, tap ↻ to reroll.`) : say('選一顆球猜它會贏，比賽中可以左右輕推。每顆球都有三次衝刺，對手也會用。', 'Pick the winner, then nudge it left and right. Every marble gets three dashes, and rivals use theirs.');
+    const locked = guessed(), done = locked && daily.seen; $('start').textContent = done ? say('再看一次', 'Watch again') : locked ? say('看比賽', 'Watch the race') : mode === 'guess' ? say('就猜這顆', 'Lock it in') : say('開始比賽', 'Start race'); $('picks').classList.toggle('locked', locked);
+    $('score').textContent = isDaily() ? dailyLine(locked, done) : fixed() ? say('拿到連結的人看的都是同一場。先選一顆猜它會贏，再跟朋友比誰猜對。這場不給金幣。', 'Everyone with this link sees the same race. Pick your winner, then compare with friends. No coins in this one.')
+      : mode === 'guess' ? say('選一顆你覺得會贏的球，然後看比賽。猜中就有金幣。', 'Pick the marble you think will win, then watch. Call it right to earn coins.') + (which === -4 ? say(`這條有${traps().join('、')}，按 ↻ 可以重抽。`, ` This track has ${traps().join(', ')}. Tap ↻ to reroll.`) : '')
+      : which === -4 ? say(`左右操控你的球，搶第一。每顆球都有三次衝刺。這條有${traps().join('、')}，按 ↻ 可以重抽。`, `Steer left and right and get there first. Every marble has three dashes. This track has ${traps().join(', ')}. Tap ↻ to reroll.`) : say('左右操控你的球，搶第一。每顆球都有三次衝刺，對手也會用。', 'Steer left and right and get there first. Every marble has three dashes, and rivals use theirs.');
     if (isDaily()) { $('record').hidden = !daily.n; $('record').innerHTML = dailyRecord(); drawPicks(); return; }
-    $('record').hidden = !stats.n; $('record').innerHTML = say(`戰績 <b>${stats.win}</b> 勝／${stats.n} 場`, `Record <b>${stats.win}</b> of ${stats.n} won`);
+    const st = stats[mode]; $('record').hidden = !st.n; $('record').innerHTML = mode === 'guess' ? say(`猜中 <b>${st.win}</b>／${st.n} 場`, `Called <b>${st.win}</b> of ${st.n}`) : say(`戰績 <b>${st.win}</b> 勝／${st.n} 場`, `Record <b>${st.win}</b> of ${st.n} won`);
     drawPicks();
   }
   const wait = () => { const m = Math.ceil(Daily.left(Date.now()) / 60000), h = Math.floor(m / 60); return h ? say(`${h} 小時後`, h > 1 ? `in ${h} hours` : 'in 1 hour') : say(`${m} 分鐘後`, m > 1 ? `in ${m} minutes` : 'in 1 minute'); };
@@ -1401,23 +1420,23 @@ function makeEditor(host) {
     const me = BALLS[daily.pick].name, w = BALLS[race.order[0]].name;
     if (done) return daily.hit ? say(`今天你猜中了${w}。下一場 ${wait()}開始。`, `You called ${w} today. Next race ${wait()}.`) : say(`今天${w}獲勝，你猜的是${me}。下一場 ${wait()}開始。`, `${w} won today. You picked ${me}. Next race ${wait()}.`);
     if (locked) return say(`今天你猜${me}，看完比賽就知道結果。`, `You picked ${me} today. Watch the race to find out.`);
-    return say('全世界今天都看這一場，每天只能猜一次。這場不能操控，也不給金幣。', 'Everyone in the world gets this race today. One guess a day. No steering or coins in this one.');
+    return say('全世界今天都看這一場，每天只能猜一次。這場不給金幣。', 'Everyone in the world gets this race today. One guess a day. No coins in this one.');
   }
   // 還沒看完就不能先透露有沒有猜中
   function dailyRecord() {
     const open = daily.day === shared.day && !daily.seen, n = daily.n - open, win = daily.win - (open && daily.hit), run = daily.day >= shared.day - 1 ? daily.run : 0;
     return [run && say(`連續 <b>${run}</b> 天`, `Day streak <b>${run}</b>`), n && say(`猜中 <b>${win}</b>／${n} 場`, `Called <b>${win}</b> of ${n}`), !open && daily.hot > 1 && say(`連中 <b>${daily.hot}</b> 場`, `<b>${daily.hot}</b> in a row`)].filter(Boolean).join(say('，', ' · '));
   }
-  function drawPicks() { [...$('picks').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === pick)); $('coins').textContent = mine.me.coins; }
+  function drawPicks() { [...$('picks').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === pick)); $('coins').textContent = mine.me.coins; if (seat >= 0) { $('ride').firstElementChild.style.setProperty('--c', `url(${badges[seat]})`); $('ride').children[1].textContent = BALLS[seat].name; } }
 
   /* 我的球：頂替一位顏色相近的選手上場 */
   function dress(look = mine.me.look) {
-    const was = seat, onMine = seat < 0 || pick === seat; seat = fixed() ? -1 : mine.seat(ROSTER); // 同場競猜一律用原本的八顆，大家看到的才一樣
+    const was = seat; seat = mode === 'guess' ? -1 : mine.seat(ROSTER); // 猜球一律用原本的八顆，大家看到的才一樣
     if (was >= 0 && was !== seat) { BALLS[was] = ROSTER[was]; world.skin(was, art[was], ROSTER[was].color); badges[was] = ballBadge(art[was]); }
     if (seat < 0) { fillLists(); drawPicks(); return; }
     const color = skinOf('color', look.color).v, c = paintMine(look);
     BALLS[seat] = { name: mine.title(), color }; world.skin(seat, c, color, skinOf('finish', look.finish).v); badges[seat] = ballBadge(c);
-    if (onMine) pick = seat; fillLists(); drawPicks();
+    pick = seat; fillLists(); drawPicks();
   }
   function garage() {
     state = 'garage'; trying = { ...mine.me.look }; snap = true; recentre(); $('lobby').hidden = true; $('garage').hidden = false; $('called').value = mine.me.name; drawShop();
@@ -1442,9 +1461,9 @@ function makeEditor(host) {
       if (shared.day !== today()) return joinDaily(); // 大廳開著放到換日，先換成今天的
       daily = Daily.guess(daily, shared.day, pick, race.order[0] === pick); saveDaily();
     }
-    wake(); const driving = !isReplay && !test && !fixed(); if (driving) liveRace(); rewind(); world.mark(-1); state = 'race'; race.counted = isReplay || fixed(); recentre();
-    $('lobby').hidden = $('result').hidden = $('edit').hidden = true; $('hud').hidden = false; $('leave').textContent = test ? say('回去改', 'Back to edit') : say('離開', 'Leave'); setCam(calm && !driving ? 'all' : 'mine'); $('pad').hidden = !driving; $('board').classList.toggle('pure', !driving);
-    log(isReplay ? 'replay' : 'race_start', { track: which === -1 ? 'official' : which === -3 ? 'daily' : which === -2 ? 'shared' : which === -4 ? 'random' : 'custom', test }); shout(say('出發！', 'GO!'), 1200); board(true);
+    wake(); const driving = !isReplay && !test && mode === 'race'; if (driving) liveRace(); rewind(); world.mark(-1); state = 'race'; race.counted = isReplay || fixed(); recentre();
+    $('lobby').hidden = $('result').hidden = $('edit').hidden = true; $('hud').hidden = false; $('leave').textContent = test ? say('回去改', 'Back to edit') : say('離開', 'Leave'); setCam(calm && !driving ? 'all' : 'mine'); document.querySelector('[data-cam=mine]').textContent = mode === 'guess' ? say('我猜的', 'My pick') : say('我的球', 'My ball'); $('pad').hidden = !driving; $('board').classList.toggle('pure', !driving);
+    log(isReplay ? 'replay' : 'race_start', { track: which === -1 ? 'official' : which === -3 ? 'daily' : which === -2 ? 'shared' : which === -4 ? 'random' : 'custom', test, mode }); shout(say('出發！', 'GO!'), 1200); board(true);
   }
   let shoutTimer;
   function shout(text, ms) { $('shout').textContent = text; clearTimeout(shoutTimer); shoutTimer = setTimeout(() => ($('shout').textContent = ''), ms); }
@@ -1452,14 +1471,15 @@ function makeEditor(host) {
 
   function finish() {
     state = 'result'; snap = true; recentre(); T = race.duration - 0.05;
-    const place = race.order.indexOf(pick) + 1, won = place === 1; $('prize').hidden = true; if (!test) log('race_finish', { place, first_time: !race.counted });
-    if (!race.counted) { const got = mine.earn(place, race.winT); $('prize').hidden = false; $('prize').innerHTML = `<b>+${got.sum} ${say('金幣', 'coins')}</b>${got.text}`; stats.n++; stats.win += won; race.counted = true; try { localStorage.setItem('marble-stats', JSON.stringify(stats)); } catch {} }
+    const place = race.order.indexOf(pick) + 1, won = place === 1; $('prize').hidden = true; if (!test) log('race_finish', { mode, place, first_time: !race.counted });
+    if (!race.counted) { const got = mode === 'guess' ? mine.called(won, race.winT) : mine.earn(place, race.winT), st = stats[mode]; $('prize').hidden = false; $('prize').innerHTML = `<b>+${got.sum} ${say('金幣', 'coins')}</b>${got.text}`; st.n++; st.win += won; race.counted = true; try { localStorage.setItem(SAVE[mode], JSON.stringify(st)); } catch {} }
     if (guessed()) { daily.seen = true; saveDaily(); $('prize').hidden = false; $('prize').innerHTML = `<span>${dailyRecord()}</span><span>${say(`下一場 ${wait()}開始`, `Next race ${wait()}`)}</span>`; }
     $('prize').classList.toggle('plain', isDaily()); $('tell').hidden = !isDaily() || !!window.PORTAL; $('tell').textContent = say('找朋友猜今天這場', 'Challenge a friend to today\'s race');
     $('verdict').textContent = ((w, me) => test ? say(`試跑完成，${w}跑了 ${race.winT.toFixed(1)} 秒`, `Test done. ${w} took ${race.winT.toFixed(1)} s`)
-      : won ? say(`猜中了！${me}拿下冠軍`, `You called it! ${me} wins`) : say(`${w}獲勝，${pick === seat ? '' : '你選的'}${me}第 ${place} 名`, `${w} wins. ${me} came ${ordinal(place)}`))(BALLS[race.order[0]].name, BALLS[pick].name);
+      : mode === 'race' ? (won ? say('你贏了！', 'You win!') : say(`你跑第 ${place} 名，${w}獲勝`, `You came ${ordinal(place)}. ${w} wins`))
+      : won ? say(`猜中了！${me}拿下冠軍`, `You called it! ${me} wins`) : say(`${w}獲勝，你猜的${me}第 ${place} 名`, `${w} wins. Your pick ${me} came ${ordinal(place)}`))(BALLS[race.order[0]].name, BALLS[pick].name);
     $('list').innerHTML = race.order.map((b, i) => `<li class="${b === pick && !test ? 'me' : ''}">${i + 1} ${dots(b)} <b>${BALLS[b].name}</b><span>${race.dnf[b] ? say('未完賽', 'DNF') : i ? '+' + (race.times[b] - race.winT).toFixed(2) : race.winT.toFixed(2)}</span></li>`).join('');
-    letGo(); $('hud').hidden = $('pad').hidden = true; $('result').hidden = false; $('again').textContent = test ? say('繼續搭', 'Keep building') : fixed() ? say('換我操控', 'Your turn') : say('再來一場', 'Race again'); $('replay').textContent = test ? say('再試一次', 'Test again') : say('重看', 'Replay'); $('shout').textContent = '';
+    letGo(); $('hud').hidden = $('pad').hidden = true; $('result').hidden = false; $('again').textContent = test ? say('繼續搭', 'Keep building') : fixed() ? say('換我來跑這條', 'Race this track') : mode === 'guess' ? say('再猜一場', 'Guess again') : say('再來一場', 'Race again'); $('replay').textContent = test ? say('再試一次', 'Test again') : say('重看', 'Replay'); $('shout').textContent = '';
   }
 
   /* 播放 */
@@ -1657,8 +1677,9 @@ function makeEditor(host) {
   $('start').onclick = () => start(false);
   $('again').onclick = () => { if (test) edit(which); else if (fixed()) playFree(); else if (which === -4) choose(-4); else { newRace(); toLobby(); } };
   $('replay').onclick = () => (test ? tryOut() : start(true));
-  $('leave').onclick = () => (test ? edit(which) : toLobby());
+  $('leave').onclick = () => { if (test) return edit(which); if (mode === 'guess' && !fixed() && !race.counted) newRace(); toLobby(); }; // 猜球看到一半離開就換一場，不能看完再改猜
   $('tracks').onclick = e => { if (e.target.id === 'fresh') return edit(freeSlot()); const b = e.target.closest('[data-track]'); if (b && (+b.dataset.track !== which || which === -4 || isDaily() && shared.day !== today())) choose(+b.dataset.track); };
+  document.querySelectorAll('[data-mode]').forEach(b => (b.onclick = () => b.dataset.mode !== mode && play(b.dataset.mode)));
   $('build').onclick = () => edit(which >= 0 ? which : Math.max(0, freeSlot()));
   $('share').onclick = $('tell').onclick = share;
   addEventListener('hashchange', () => follow(location.hash));
@@ -1724,8 +1745,7 @@ function makeEditor(host) {
     BALLS.forEach((_, i) => { art.push(paintBall(i)); badges.push(ballBadge(art[i])); });
     world = buildWorld(art, renderer, post); resize(); dress();
     editor = makeEditor({ setTrack: useTrack, mark: n => world.mark(n), editing: () => state === 'edit' });
-    let saved = -4; try { saved = +(localStorage.getItem('marble-which') ?? -4); } catch {} if (!(saved >= 0)) saved = -4; // 沒在用自製賽道的人，每次打開都抽一條新的
-    if (!follow(location.hash)) { choose(saved); if (/^#race=/.test(location.hash)) { setHash(''); $('score').textContent = say('這個連結壞了，請朋友再傳一次。你也可以先自己玩一場。', 'This link is broken. Ask your friend for a new one, or play a race yourself.'); } } $('load').remove(); requestAnimationFrame(loop);
+    const broken = /^#race=/.test(location.hash); if (!follow(location.hash)) { if (mode === 'guess' && daily.day !== today()) joinDaily(); else choose(usual()); if (broken) { if (!isDaily()) setHash(''); $('score').textContent = say('這個連結壞了，請朋友再傳一次。你也可以先自己玩一場。', 'This link is broken. Ask your friend for a new one, or play a race yourself.'); } } $('load').remove(); requestAnimationFrame(loop);
   });
   // 測試用：跳到指定秒數
   window.marbleDebug = {
